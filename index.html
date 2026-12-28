@@ -190,15 +190,15 @@
     box-shadow: 0 4px 16px rgba(0,0,0,0.08);
     overflow: hidden;
   }
-  .wc-title { font-size: 13px; font-weight: 800; color: var(--accent); line-height: 1.25; }
+  .wc-title { font-size: 15px; font-weight: 800; color: var(--accent); line-height: 1.25; }
   .wc-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
-  .wc-stars { font-size: 11px; font-weight: 700; margin-top: 4px; color: var(--text); line-height: 1.3; }
+  .wc-stars { font-size: 13px; font-weight: 700; margin-top: 4px; color: var(--text); line-height: 1.3; }
   .wc-aux { font-size: 9.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.25; }
   @media (max-width: 480px) {
     .wheel-center-box { width: 41%; height: 41%; padding: 5px; }
-    .wc-title { font-size: 11.5px; }
+    .wc-title { font-size: 12px; }
     .wc-sub { font-size: 9px; }
-    .wc-stars { font-size: 9.5px; }
+    .wc-stars { font-size: 10.5px; }
     .wc-aux { font-size: 8.5px; }
   }
 
@@ -631,7 +631,7 @@ function calculateZiwei() {
     birthSihua: getSihuaMap(yearG),
     palaces, palacesByBranch
   };
-  selectedBranch = mingPos;
+  selectedBranch = displayYear === 0 ? mingPos : ((displayYear - 4) % 12 + 12) % 12;
   aiReportData = null;
 
   document.getElementById('outName').textContent = name;
@@ -651,8 +651,16 @@ function setDisplayYear(yr, btn) {
   displayYear = yr;
   document.querySelectorAll('.yr-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
-  document.getElementById('outYearLabel').textContent =
-    yr === 0 ? '선천 명반 기준 (궁 클릭 시 선 표시)' : `${yr}년 유년 사화 중첩 (쌍록·쌍기 표시)`;
+
+  if (currentChart) {
+    if (yr === 0) {
+      selectedBranch = currentChart.mingPos;
+      document.getElementById('outYearLabel').textContent = '선천 명반 기준 (궁 클릭 시 선 표시)';
+    } else {
+      selectedBranch = ((yr - 4) % 12 + 12) % 12;
+      document.getElementById('outYearLabel').textContent = `${yr}년 유년 명궁 기준 (쌍록·쌍기 표시)`;
+    }
+  }
   renderWheel();
 }
 
@@ -661,7 +669,6 @@ function selectPalaceBranch(b) {
   renderWheel();
 }
 
-// SVG 부채꼴 좌표 계산
 function polarToXY(cx, cy, r, deg) {
   const rad = (deg - 90) * Math.PI / 180;
   return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
@@ -681,9 +688,9 @@ function renderWheel() {
   const yearJi = displayYear ? ((displayYear - 4) % 12 + 12) % 12 : null;
   const yearSihua = yearGan !== null ? getSihuaMap(yearGan) : null;
 
+  const sihuaColor = { '록': '#16a34a', '권': '#2563eb', '과': '#9333ea', '기': '#dc2626' };
   const svg = document.getElementById('wheelSvg');
-  const cx = 300, cy = 300, rIn = 152, rOut = 290;
-  // 남쪽(오=6)을 12시 방향(0도)으로 두는 전통 방위 배치
+  const cx = 300, cy = 300, rIn = 148, rOut = 294;
   const branchToAngle = (b) => ((b - 6 + 12) % 12) * 30 - 15;
 
   let pathsHtml = '';
@@ -702,30 +709,51 @@ function renderWheel() {
     const cls = `sector-path ${isMing ? 'is-ming' : ''} ${isYearMing ? 'is-year-ming' : ''} ${isSel ? 'is-selected' : ''}`;
     pathsHtml += `<path class="${cls}" d="${sectorPath(cx, cy, rIn, rOut, aStart, aEnd)}" onclick="selectPalaceBranch(${b})" />`;
 
-    // 텍스트 위치: 바깥(궁이름/간지), 중간(주성), 안쪽(대한나이)
-    const [nx, ny] = polarToXY(cx, cy, rOut - 22, aMid);
-    const [sx, sy] = polarToXY(cx, cy, (rIn + rOut) / 2, aMid);
-    const [dx, dy] = polarToXY(cx, cy, rIn + 18, aMid);
+    const [nx, ny] = polarToXY(cx, cy, rOut - 20, aMid);
+    const [sx, sy] = polarToXY(cx, cy, (rIn + rOut) / 2 + 2, aMid);
+    const [bx, by] = polarToXY(cx, cy, rIn + 38, aMid);
+    const [dx, dy] = polarToXY(cx, cy, rIn + 16, aMid);
 
-    const mainStarTxt = p.stars.length ? p.stars.join('·') : '공궁';
-    const hasDoubleRok = p.stars.some(s => c.birthSihua[s] === '록' && yearSihua?.[s] === '록');
-    const hasDoubleGi  = p.stars.some(s => c.birthSihua[s] === '기' && yearSihua?.[s] === '기');
-    const sihuaMark = hasDoubleRok ? ' ★쌍록' : hasDoubleGi ? ' ★쌍기' : '';
+    const starText = p.stars.length ? p.stars.join('·') : '공궁';
+    let badgeSvg = '';
+    const badges = [];
+    p.stars.forEach(s => {
+      const bT = c.birthSihua?.[s];
+      const yT = yearSihua?.[s];
+      if (bT && yT && bT === yT) {
+        badges.push({ txt: `쌍${bT}`, bg: bT === '록' ? '#14532d' : '#7f1d1d' });
+      } else {
+        if (bT) badges.push({ txt: `생${bT}`, bg: sihuaColor[bT] });
+        if (yT) badges.push({ txt: `유${yT}`, bg: sihuaColor[yT] });
+      }
+    });
+
+    if (badges.length) {
+      const w = 26, gap = 3;
+      const totalW = badges.length * w + (badges.length - 1) * gap;
+      badges.forEach((bd, idx) => {
+        const x = bx - totalW / 2 + idx * (w + gap);
+        badgeSvg += `
+          <rect x="${x}" y="${by - 7}" width="${w}" height="14" rx="4" fill="${bd.bg}" />
+          <text x="${x + w / 2}" y="${by}" text-anchor="middle" dominant-baseline="middle"
+                font-size="8.5" font-weight="800" fill="#fff">${bd.txt}</text>`;
+      });
+    }
 
     labelsHtml += `
       <g pointer-events="none">
         <text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="middle"
-              font-size="11.5" font-weight="800" fill="var(--accent)">${p.name}</text>
+              font-size="13.5" font-weight="800" fill="var(--accent)">${p.name}</text>
         <text x="${sx}" y="${sy - 6}" text-anchor="middle" dominant-baseline="middle"
-              font-size="11.5" font-weight="700" fill="var(--text)">${mainStarTxt}${sihuaMark}</text>
-        <text x="${sx}" y="${sy + 9}" text-anchor="middle" dominant-baseline="middle"
-              font-size="10" font-weight="600" fill="var(--text-muted)">${GAN[p.stem]}${JI[b]}</text>
+              font-size="14" font-weight="800" fill="var(--text)">${starText}</text>
+        <text x="${sx}" y="${sy + 11}" text-anchor="middle" dominant-baseline="middle"
+              font-size="10.5" font-weight="700" fill="var(--text-muted)">${GAN[p.stem]}${JI[b]}</text>
+        ${badgeSvg}
         <text x="${dx}" y="${dy}" text-anchor="middle" dominant-baseline="middle"
-              font-size="9" font-weight="600" fill="var(--text-muted)">${p.daehan}</text>
+              font-size="9.5" font-weight="700" fill="var(--text-muted)">${p.daehan}</text>
       </g>`;
   }
 
-  // 삼방사정 & 충(대궁) 선 그리기
   const chongB = (selectedBranch + 6) % 12;
   const sam1B = (selectedBranch + 4) % 12;
   const sam2B = (selectedBranch + 8) % 12;
@@ -736,13 +764,12 @@ function renderWheel() {
 
   const linesHtml = `
     <g pointer-events="none">
-      <line x1="${p0x}" y1="${p0y}" x2="${pCx}" y2="${pCy}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" opacity="0.85" />
-      <polygon points="${p0x},${p0y} ${p1x},${p1y} ${p2x},${p2y}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" opacity="0.7" />
+      <line x1="${p0x}" y1="${p0y}" x2="${pCx}" y2="${pCy}" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,4" opacity="0.9" />
+      <polygon points="${p0x},${p0y} ${p1x},${p1y} ${p2x},${p2y}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" opacity="0.75" />
     </g>`;
 
   svg.innerHTML = pathsHtml + linesHtml + labelsHtml;
 
-  // 중앙 사각형 중궁 정보
   const selP = c.palacesByBranch[selectedBranch];
   const selAux = selP.auxStars.map(a => a.name).join(', ') || '없음';
   document.getElementById('wheelCenter').innerHTML = `
@@ -752,7 +779,6 @@ function renderWheel() {
     <div class="wc-aux">${selAux}</div>
   `;
 
-  // 하단 선택 궁 상세 바
   const mainHtml = selP.stars.length
     ? selP.stars.map(s => `<span><strong>${s}</strong>${getSihuaBadges(s, c.birthSihua, yearSihua)}</span>`).join(' ')
     : '<span style="opacity:0.6">공궁 (대궁 차성)</span>';
