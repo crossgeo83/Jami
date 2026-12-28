@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>자미두수 명반 · 紫微斗數</title>
+<style>
+  :root {
+    --bg: #f6f7fb;
+    --surface: #ffffff;
+    --surface-sub: #eef1f7;
+    --text: #1c2230;
+    --text-muted: #647087;
+    --border: #d8deea;
+    --accent: #1e6091;
+    --accent-soft: rgba(30, 96, 145, 0.12);
+    --danger: #d64545;
+    --good: #1b8a5a;
+    --rok: #1f8a5b;
+    --kwon: #d97706;
+    --kwa: #2563eb;
+    --ki: #dc2626;
+    --shadow: 0 6px 20px rgba(15, 23, 42, 0.06);
+  }
+  [data-mode="dark"] {
+    --bg: #0f131a;
+    --surface: #171c26;
+    --surface-sub: #1f2633;
+    --text: #e8edf5;
+    --text-muted: #8e9bb0;
+    --border: #2a3344;
+    --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  }
+  [data-theme="blue"]     { --accent: #1e6091; --accent-soft: rgba(30, 96, 145, 0.15); }
+  [data-theme="red"]      { --accent: #b83b3b; --accent-soft: rgba(184, 59, 59, 0.15); }
+  [data-theme="yellow"]   { --accent: #b8860b; --accent-soft: rgba(184, 134, 11, 0.16); }
+  [data-theme="charcoal"] { --accent: #475569; --accent-soft: rgba(71, 85, 105, 0.18); }
+  [data-theme="ivory"]    { --accent: #8c7853; --accent-soft: rgba(140, 120, 83, 0.16); }
+  [data-theme="green"]    { --accent: #1f7a5c; --accent-soft: rgba(31, 122, 92, 0.15); }
+  [data-theme="purple"]   { --accent: #6b46c1; --accent-soft: rgba(107, 70, 193, 0.16); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+    padding: 12px;
+  }
+  .app {
+    max-width: 980px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: var(--shadow);
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .brand { font-size: 16px; font-weight: 800; color: var(--accent); letter-spacing: -0.3px; }
+  .brand span { font-size: 12px; font-weight: 500; color: var(--text-muted); margin-left: 6px; }
+  .header-actions { display: flex; gap: 6px; align-items: center; }
+  .chip-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    color: var(--text);
+    border-radius: 999px;
+    padding: 5px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .chip-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    box-shadow: var(--shadow);
+  }
+  .input-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(125px, 1fr));
+    gap: 8px;
+  }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .field input, .field select {
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-sub);
+    color: var(--text);
+    padding: 0 8px;
+    font-size: 13px;
+  }
+  .btn-primary {
+    margin-top: 10px;
+    width: 100%;
+    height: 42px;
+    border: none;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .hidden { display: none !important; }
+  .error-msg {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--danger);
+    font-weight: 600;
+    text-align: center;
+  }
+
+  /* 결과 컨테이너 */
+  #resultSection { display: flex; flex-direction: column; gap: 12px; }
+
+  /* 4x4 명반 + SVG */
+  .chart-wrap {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 820px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .chart-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    grid-template-rows: repeat(4, 1fr);
+    width: 100%;
+    height: 100%;
+    position: relative;
+    z-index: 1;
+  }
+  svg.overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .palace {
+    border: 0.5px solid var(--border);
+    padding: 5px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    cursor: pointer;
+    position: relative;
+    transition: background 0.15s;
+    overflow: hidden;
+    background: var(--surface);
+  }
+  .palace:hover { background: var(--accent-soft); }
+  .palace.selected {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .palace.related { background: rgba(30, 96, 145, 0.06); }
+  .palace.flow-ming { box-shadow: inset 0 0 0 2px #f59e0b; }
+
+  .palace-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px 4px;
+    align-content: flex-start;
+  }
+  .star {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .bright {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--text-muted);
+    background: var(--surface-sub);
+    padding: 0 2px;
+    border-radius: 2px;
+  }
+  .bright.high { color: var(--accent); }
+  .bright.low  { color: var(--danger); }
+
+  .star.minor-good { font-size: 9.5px; font-weight: 600; color: var(--good); }
+  .star.minor-bad  { font-size: 9.5px; font-weight: 600; color: var(--danger); }
+  .star.minor-etc  { font-size: 9.5px; font-weight: 600; color: #b45309; }
+
+  .sihua {
+    font-size: 8.5px;
+    font-weight: 800;
+    color: #fff;
+    padding: 0 3px;
+    border-radius: 3px;
+    line-height: 1.3;
+  }
+  .sihua.rok  { background: var(--rok); }
+  .sihua.kwon { background: var(--kwon); }
+  .sihua.kwa  { background: var(--kwa); }
+  .sihua.ki   { background: var(--ki); }
+
+  .palace-mid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px 4px;
+    margin: 2px 0;
+  }
+  .palace-bot {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    font-size: 10px;
+    border-top: 1px dashed var(--border);
+    padding-top: 2px;
+  }
+  .p-name { font-weight: 800; color: var(--accent); font-size: 11px; }
+  .p-tag {
+    font-size: 8.5px;
+    padding: 0 3px;
+    border-radius: 3px;
+    background: var(--accent);
+    color: #fff;
+    margin-left: 2px;
+  }
+  .p-gz { font-weight: 700; color: var(--text-muted); font-size: 9.5px; text-align: right; }
+  .p-age { font-size: 8.5px; color: var(--text-muted); }
+
+  .center-box {
+    grid-column: 2 / 4;
+    grid-row: 2 / 4;
+    border: 1px solid var(--border);
+    background: var(--surface-sub);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px;
+    gap: 7px;
+    z-index: 3;
+  }
+  .center-title { font-size: 15px; font-weight: 800; color: var(--accent); }
+  .center-meta { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .flow-tabs { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+  .flow-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .flow-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .legend { display: flex; gap: 7px; font-size: 10px; font-weight: 700; }
+
+  .detail-title { font-size: 14px; font-weight: 800; margin-bottom: 6px; color: var(--accent); }
+  .detail-body { font-size: 13px; color: var(--text); white-space: pre-wrap; line-height: 1.6; }
+  .ai-controls { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ai-controls input {
+    flex: 1;
+    min-width: 180px;
+    height: 36px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface-sub);
+    color: var(--text);
+    padding: 0 10px;
+    font-size: 12px;
+  }
+
+  @media (max-width: 540px) {
+    .star { font-size: 9.2px; }
+    .star.minor-good, .star.minor-bad, .star.minor-etc { font-size: 8.2px; }
+    .bright { font-size: 7.5px; }
+    .p-name { font-size: 9.2px; }
+    .p-gz, .p-age { font-size: 8px; }
+    .center-title { font-size: 12.5px; }
+    .center-meta { font-size: 9.5px; }
+  }
+</style>
+</head>
+<body data-mode="light" data-theme="blue">
+<div class="app">
+  <header>
+    <div class="brand">자미두수 명반 <span>紫微斗數 · 오행국(2~6)</span></div>
+    <div class="header-actions">
+      <button class="chip-btn" id="modeBtn">다크 모드</button>
+      <button class="chip-btn" id="themeBtn">테마: 푸른 바다색</button>
+    </div>
+  </header>
+
+  <section class="card">
+    <div class="input-grid">
+      <div class="field"><label>이름</label><input id="inName" placeholder="이름 입력" /></div>
+      <div class="field"><label>성별</label>
+        <select id="inGender">
+          <option value="">선택</option>
+          <option value="M">건명(남)</option>
+          <option value="F">곤명(여)</option>
+        </select>
+      </div>
+      <div class="field"><label>양력/음력</label>
+        <select id="inCal">
+          <option value="solar">양력(자동변환)</option>
+          <option value="lunar">음력(직접입력)</option>
+        </select>
+      </div>
+      <div class="field"><label>윤달 여부 (음력)</label>
+        <select id="inLeap">
+          <option value="0">평달</option>
+          <option value="1">윤달</option>
+        </select>
+      </div>
+      <div class="field"><label>출생년 (YYYY)</label><input id="inYear" type="number" placeholder="예: 1993" min="1900" max="2099" /></div>
+      <div class="field"><label>출생월 (MM)</label><input id="inMonth" type="number" placeholder="1~12" min="1" max="12" /></div>
+      <div class="field"><label>출생일 (DD)</label><input id="inDay" type="number" placeholder="1~31" min="1" max="31" /></div>
+      <div class="field"><label>태어난 시진</label>
+        <select id="inHour">
+          <option value="">시진 선택</option>
+          <option value="0">자시 (23:30~01:29)</option><option value="1">축시 (01:30~03:29)</option>
+          <option value="2">인시 (03:30~05:29)</option><option value="3">묘시 (05:30~07:29)</option>
+          <option value="4">진시 (07:30~09:29)</option><option value="5">사시 (09:30~11:29)</option>
+          <option value="6">오시 (11:30~13:29)</option><option value="7">미시 (13:30~15:29)</option>
+          <option value="8">신시 (15:30~17:29)</option><option value="9">유시 (17:30~19:29)</option>
+          <option value="10">술시 (19:30~21:29)</option><option value="11">해시 (21:30~23:29)</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn-primary" id="calcBtn">자미두수 명반 세우기</button>
+    <div class="error-msg hidden" id="errMsg"></div>
+  </section>
+
+  <!-- 입력 완료 후에만 노출 -->
+  <div id="resultSection" class="hidden">
+    <section class="chart-wrap" id="chartWrap">
+      <div class="chart-grid" id="chartGrid"></div>
+      <svg class="overlay" id="overlaySvg"></svg>
+    </section>
+
+    <section class="card" id="detailCard">
+      <div class="detail-title" id="detailTitle">선택한 궁 상세 정보</div>
+      <div class="detail-body" id="detailBody"></div>
+    </section>
+
+    <section class="card">
+      <div class="detail-title">AI 심층 풀이 (Gemini API)</div>
+      <div class="ai-controls">
+        <input id="apiKey" type="password" placeholder="Gemini API 키 입력 (브라우저 로컬 실행)" />
+        <button class="chip-btn active" id="aiRunBtn">4단계 리포트 생성</button>
+      </div>
+      <div class="ai-controls">
+        <button class="chip-btn" data-q="부처궁(연애·결혼운)">연애·결혼</button>
+        <button class="chip-btn" data-q="관록궁(직장·이직운)">직장·이직</button>
+        <button class="chip-btn" data-q="재백궁·전택궁(재물·문서운)">재물·문서</button>
+        <button class="chip-btn" data-q="질액궁·복덕궁(건강·멘탈)">건강·멘탈</button>
+      </div>
+      <div class="detail-body" id="aiOutput">API 키를 입력하고 버튼을 누르면 현재 명반(14주성 밝기·육길성·육살성·사화)과 2027~2029년 유년 흐름을 기반으로 풀이를 생성합니다.</div>
+    </section>
+  </div>
+</div>
+
+<script>
+const STEMS = ["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+const BRANCHES = ["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+const PALACE_NAMES = ["명궁","형제","부처","자녀","재백","질액","천이","노복","관록","전택","복덕","부모"];
+const THEMES = [
+  { id:"blue", name:"푸른 바다색" }, { id:"red", name:"노을 적색" }, { id:"yellow", name:"태양 황색" },
+  { id:"charcoal", name:"차콜" }, { id:"ivory", name:"아이보리" }, { id:"green", name:"비취 녹색" }, { id:"purple", name:"자수정 자색" }
+];
+let themeIdx = 0;
+
+// 10천간 사화 테이블 (록, 권, 과, 기)
+const SIHUA_TABLE = {
+  0: ["염정","파군","무곡","태양"], 1: ["천기","천량","자미","태음"],
+  2: ["천동","천기","문창","염정"], 3: ["태음","천동","천기","거문"],
+  4: ["탐랑","태음","우필","천기"], 5: ["무곡","탐랑","천량","문곡"],
+  6: ["태양","무곡","태음","천동"], 7: ["거문","태양","문곡","문창"],
+  8: ["천량","자미","좌보","무곡"], 9: ["파군","거문","태음","탐랑"]
+};
+const SIHUA_KEYS = ["rok","kwon","kwa","ki"];
+const SIHUA_LABELS = ["록","권","과","기"];
+
+// 14주성 12지지(子~亥) 밝기 테이블 (묘·왕·득·리·평·함)
+const BRIGHTNESS = {
+  "자미": ["평","묘","묘","왕","득","왕","묘","묘","왕","평","득","왕"],
+  "천기": ["묘","함","득","왕","리","평","묘","함","득","왕","리","평"],
+  "태양": ["함","함","왕","묘","왕","왕","묘","득","득","평","함","함"],
+  "무곡": ["왕","묘","득","리","묘","평","왕","묘","득","리","묘","평"],
+  "천동": ["왕","함","리","평","평","묘","함","함","왕","평","평","묘"],
+  "염정": ["평","리","묘","평","리","함","평","리","묘","평","리","함"],
+  "천부": ["묘","묘","묘","평","묘","득","왕","묘","득","왕","묘","득"],
+  "태음": ["묘","묘","왕","함","함","함","함","평","리","왕","왕","묘"],
+  "탐랑": ["왕","묘","평","득","묘","함","왕","묘","평","득","묘","함"],
+  "거문": ["왕","함","묘","묘","평","평","왕","함","묘","묘","평","평"],
+  "천상": ["묘","묘","묘","함","득","득","묘","득","묘","함","득","득"],
+  "천량": ["묘","왕","묘","묘","왕","함","묘","왕","함","득","묘","함"],
+  "칠살": ["왕","묘","묘","왕","묘","평","왕","묘","묘","왕","묘","평"],
+  "파군": ["묘","왕","함","함","왕","평","묘","왕","함","함","왕","평"]
+};
+
+// 납음오행 기반 오행국(2~6) 테이블
+const NAYEOM_BUREAU = [
+  4,6,3,5,4,6,2,5,4,3,2,5,4,6,3,
+  4,6,3,5,4,6,2,5,4,3,2,5,4,6,3
+];
+const BUREAU_NAME = { 2:"수2국", 3:"목3국", 4:"금4국", 5:"토5국", 6:"화6국" };
+
+// 4x4 그리드 좌표
+const BRANCH_POS = {
+  5:[0,0], 6:[1,0], 7:[2,0], 8:[3,0],
+  4:[0,1],                   9:[3,1],
+  3:[0,2],                  10:[3,2],
+  2:[0,3], 1:[1,3], 0:[2,3],11:[3,3]
+};
+
+// 유년 정보
+const FLOW_YEARS = {
+  2027: { label:"2027(정미)", stem:3, branch:7 },
+  2028: { label:"2028(무신)", stem:4, branch:8 },
+  2029: { label:"2029(기유)", stem:5, branch:9 }
+};
+
+let state = { chart: null, selectedBranch: null, mode: "natal" };
+
+// 양력 -> 음력 변환 (브라우저 내장 Chinese/Korean calendar 활용)
+function solarToLunar(y, m, d) {
+  const dt = new Date(Date.UTC(y, m - 1, d, 12, 0, 0));
+  const fmt = new Intl.DateTimeFormat("en-US-u-ca-chinese", {
+    year: "numeric", month: "numeric", day: "numeric", timeZone: "Asia/Seoul"
+  });
+  const parts = fmt.formatToParts(dt);
+  let ly = y, lm = 1, ld = 1, isLeap = false;
+  parts.forEach(p => {
+    if (p.type === "relatedYear") ly = parseInt(p.value, 10);
+    if (p.type === "month") {
+      if (p.value.includes("bis")) isLeap = true;
+      lm = parseInt(p.value, 10);
+    }
+    if (p.type === "day") ld = parseInt(p.value, 10);
+  });
+  return { year: ly, month: lm, day: ld, isLeap };
+}
+
+function calcZiweiBranch(day, bureau) {
+  let q = Math.ceil(day / bureau);
+  let r = (bureau * q) - day;
+  let base = (r % 2 === 1) ? q - r : q + r;
+  return (2 + base - 1 + 120) % 12;
+}
+
+function getPalaceStem(yearStem, branch) {
+  const yinStem = ((yearStem % 5) * 2 + 2) % 10;
+  return (yinStem + (branch - 2 + 12) % 12) % 10;
+}
+
+function getGanzhiIdx(stem, branch) {
+  for (let i = 0; i < 60; i++) {
+    if (i % 10 === stem && i % 12 === branch) return i;
+  }
+  return 0;
+}
+
+function buildChart() {
+  const errEl = document.getElementById("errMsg");
+  errEl.classList.add("hidden");
+
+  const name = document.getElementById("inName").value.trim();
+  const gender = document.getElementById("inGender").value;
+  const calType = document.getElementById("inCal").value;
+  const isLeapIn = document.getElementById("inLeap").value === "1";
+  const rawY = parseInt(document.getElementById("inYear").value, 10);
+  const rawM = parseInt(document.getElementById("inMonth").value, 10);
+  const rawD = parseInt(document.getElementById("inDay").value, 10);
+  const hourStr = document.getElementById("inHour").value;
+
+  if (!name || !gender || !rawY || !rawM || !rawD || hourStr === "") {
+    errEl.textContent = "이름, 성별, 출생년월일, 태어난 시진을 모두 입력해 주세요.";
+    errEl.classList.remove("hidden");
+    return;
+  }
+
+  let lunar = { year: rawY, month: rawM, day: rawD, isLeap: isLeapIn };
+  if (calType === "solar") {
+    lunar = solarToLunar(rawY, rawM, rawD);
+  }
+  const hourBranch = parseInt(hourStr, 10);
+  const yearStem = (lunar.year - 4 + 120) % 10;
+  const yearBranch = (lunar.year - 4 + 120) % 12;
+
+  // 윤달 보정 (16일 이후는 다음 달로 보는 관법 반영 가능, 기본은 당월 기준)
+  const effectiveMonth = lunar.month;
+  const mingIdx = (2 + (effectiveMonth - 1) - hourBranch + 24) % 12;
+  const shenIdx = (2 + (effectiveMonth - 1) + hourBranch) % 12;
+
+  const mingStem = getPalaceStem(yearStem, mingIdx);
+  const gzIdx = getGanzhiIdx(mingStem, mingIdx);
+  const bureau = NAYEOM_BUREAU[Math.floor(gzIdx / 2)];
+
+  const isYangYear = yearStem % 2 === 0;
+  const isForward = (isYangYear && gender === "M") || (!isYangYear && gender === "F");
+
+  const palaces = {};
+  for (let b = 0; b < 12; b++) {
+    const pOffset = (mingIdx - b + 12) % 12;
+    const daeunOffset = isForward ? (b - mingIdx + 12) % 12 : (mingIdx - b + 12) % 12;
+    const startAge = bureau + daeunOffset * 10;
+    palaces[b] = {
+      branch: b,
+      stem: getPalaceStem(yearStem, b),
+      name: PALACE_NAMES[pOffset],
+      isShen: b === shenIdx,
+      ageRange: `${startAge}-${startAge + 9}`,
+      majors: [],
+      goods: [],
+      bads: [],
+      etcs: []
+    };
+  }
+
+  // 14주성 배치
+  const zw = calcZiweiBranch(lunar.day, bureau);
+  const addMajor = (b, s) => palaces[(b + 120) % 12].majors.push(s);
+  addMajor(zw, "자미"); addMajor(zw - 1, "천기"); addMajor(zw - 3, "태양");
+  addMajor(zw - 4, "무곡"); addMajor(zw - 5, "천동"); addMajor(zw - 8, "염정");
+  const tf = (4 - zw + 12) % 12;
+  addMajor(tf, "천부"); addMajor(tf + 1, "태음"); addMajor(tf + 2, "탐랑");
+  addMajor(tf + 3, "거문"); addMajor(tf + 4, "천상"); addMajor(tf + 5, "천량");
+  addMajor(tf + 6, "칠살"); addMajor(tf + 10, "파군");
+
+  // 육길성 (좌보·우필·문창·문곡·천괴·천월) + 록존
+  palaces[(4 + effectiveMonth - 1) % 12].goods.push("좌보");
+  palaces[(10 - (effectiveMonth - 1) + 24) % 12].goods.push("우필");
+  palaces[(10 - hourBranch + 24) % 12].goods.push("문창");
+  palaces[(4 + hourBranch) % 12].goods.push("문곡");
+  const kuiMap = [1,0,11,11,1,0,1,6,3,3];
+  const yueMap = [7,8,9,9,7,8,7,2,5,5];
+  palaces[kuiMap[yearStem]].goods.push("천괴");
+  palaces[yueMap[yearStem]].goods.push("천월");
+  const rokLoc = [2,3,5,6,5,6,8,9,11,0][yearStem];
+  palaces[rokLoc].etcs.push("록존");
+
+  // 육살성 (경양·타라·화성·영성·지공·지겁)
+  palaces[(rokLoc + 1) % 12].bads.push("경양");
+  palaces[(rokLoc + 11) % 12].bads.push("타라");
+  // 화성·영성 (연지 삼합 기준)
+  const hwaStartMap = { 2:1,6:1,10:1, 8:2,0:2,4:2, 5:3,9:3,1:3, 11:9,3:9,7:9 };
+  const youngStartMap = { 2:3,6:3,10:3, 8:10,0:10,4:10, 5:10,9:10,1:10, 11:10,3:10,7:10 };
+  palaces[(hwaStartMap[yearBranch] + hourBranch) % 12].bads.push("화성");
+  palaces[(youngStartMap[yearBranch] + hourBranch) % 12].bads.push("영성");
+  // 지공·지겁
+  palaces[(11 - hourBranch + 24) % 12].bads.push("지공");
+  palaces[(11 + hourBranch) % 12].bads.push("지겁");
+
+  state.chart = { name, gender, lunar, calType, rawY, rawM, rawD, hourBranch, yearStem, yearBranch, mingIdx, shenIdx, bureau, palaces };
+  state.selectedBranch = mingIdx;
+  state.mode = "natal";
+
+  document.getElementById("resultSection").classList.remove("hidden");
+  renderChart();
+}
+
+function getSihuaMap(stem) {
+  const map = {};
+  SIHUA_TABLE[stem].forEach((star, i) => { map[star] = { key: SIHUA_KEYS[i], label: SIHUA_LABELS[i] }; });
+  return map;
+}
+
+function renderChart() {
+  const grid = document.getElementById("chartGrid");
+  grid.innerHTML = "";
+  const c = state.chart;
+  if (!c) return;
+
+  const activeStem = state.mode === "natal" ? c.yearStem : FLOW_YEARS[state.mode].stem;
+  const flowMing = state.mode === "natal" ? null : FLOW_YEARS[state.mode].branch;
+  const sihuaMap = getSihuaMap(activeStem);
+  const sel = state.selectedBranch;
+  const sanbang = sel !== null ? [(sel + 4) % 12, (sel + 8) % 12, (sel + 6) % 12] : [];
+
+  const center = document.createElement("div");
+  center.className = "center-box";
+  center.innerHTML = `
+    <div class="center-title">${c.name} · ${BUREAU_NAME[c.bureau]}</div>
+    <div class="center-meta">
+      음력 ${c.lunar.year}.${c.lunar.month}.${c.lunar.day}${c.lunar.isLeap ? "(윤)" : ""} · ${STEMS[c.yearStem]}${BRANCHES[c.yearBranch]}년 ${BRANCHES[c.hourBranch]}시<br/>
+      명궁: ${BRANCHES[c.mingIdx]} / 신궁: ${BRANCHES[c.shenIdx]} (${c.palaces[c.shenIdx].name})
+    </div>
+    <div class="flow-tabs">
+      <button class="flow-btn ${state.mode==='natal'?'active':''}" data-m="natal">선천</button>
+      <button class="flow-btn ${state.mode==='2027'?'active':''}" data-m="2027">2027</button>
+      <button class="flow-btn ${state.mode==='2028'?'active':''}" data-m="2028">2028</button>
+      <button class="flow-btn ${state.mode==='2029'?'active':''}" data-m="2029">2029</button>
+    </div>
+    <div class="legend">
+      <span style="color:var(--rok)">■ 록</span>
+      <span style="color:var(--kwon)">■ 권</span>
+      <span style="color:var(--kwa)">■ 과</span>
+      <span style="color:var(--ki)">■ 기(沖)</span>
+    </div>
+  `;
+  grid.appendChild(center);
+
+  center.querySelectorAll(".flow-btn").forEach(btn => {
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      state.mode = btn.dataset.m;
+      if (state.mode !== "natal") state.selectedBranch = FLOW_YEARS[state.mode].branch;
+      renderChart();
+    });
+  });
+
+  for (let b = 0; b < 12; b++) {
+    const p = c.palaces[b];
+    const [col, row] = BRANCH_POS[b];
+    const el = document.createElement("div");
+    el.className = "palace";
+    if (b === sel) el.classList.add("selected");
+    if (sanbang.includes(b)) el.classList.add("related");
+    if (b === flowMing) el.classList.add("flow-ming");
+    el.style.gridColumn = col + 1;
+    el.style.gridRow = row + 1;
+
+    const majorsHtml = p.majors.map(s => {
+      const sh = sihuaMap[s];
+      const br = BRIGHTNESS[s]?.[b] || "";
+      const brClass = (br === "묘" || br === "왕") ? "high" : (br === "함" ? "low" : "");
+      return `<span class="star">${s}<span class="bright ${brClass}">${br}</span>${sh ? `<span class="sihua ${sh.key}">${sh.label}</span>` : ""}</span>`;
+    }).join(" ");
+
+    const minorsHtml = [
+      ...p.goods.map(s => {
+        const sh = sihuaMap[s];
+        return `<span class="star minor-good">${s}${sh ? `<span class="sihua ${sh.key}">${sh.label}</span>` : ""}</span>`;
+      }),
+      ...p.etcs.map(s => `<span class="star minor-etc">${s}</span>`),
+      ...p.bads.map(s => `<span class="star minor-bad">${s}</span>`)
+    ].join(" ");
+
+    el.innerHTML = `
+      <div class="palace-top">${majorsHtml || '<span class="star" style="opacity:.4">공궁</span>'}</div>
+      <div class="palace-mid">${minorsHtml}</div>
+      <div class="palace-bot">
+        <div><span class="p-name">${p.name}</span>${p.isShen?'<span class="p-tag">身</span>':''}</div>
+        <div><div class="p-age">${p.ageRange}</div><div class="p-gz">${STEMS[p.stem]}${BRANCHES[b]}</div></div>
+      </div>
+    `;
+    el.addEventListener("click", () => { state.selectedBranch = b; renderChart(); });
+    grid.appendChild(el);
+  }
+
+  drawSvgLines(sel, sihuaMap);
+  updateDetail(sel, sihuaMap);
+}
+
+function getCenterCoord(branch, rect) {
+  const [col, row] = BRANCH_POS[branch];
+  return { x: (col + 0.5) * (rect.width / 4), y: (row + 0.5) * (rect.height / 4) };
+}
+
+function drawSvgLines(sel, sihuaMap) {
+  const wrap = document.getElementById("chartWrap");
+  const svg = document.getElementById("overlaySvg");
+  const rect = wrap.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${rect.width} ${rect.height}`);
+  svg.innerHTML = `
+    <defs>
+      <marker id="arrowKi" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto">
+        <path d="M0,0 L0,6 L7,3 z" fill="#dc2626" />
+      </marker>
+    </defs>
+  `;
+  if (sel === null || !state.chart) return;
+
+  const p0 = getCenterCoord(sel, rect);
+  const p1 = getCenterCoord((sel + 4) % 12, rect);
+  const p2 = getCenterCoord((sel + 8) % 12, rect);
+  const opp = getCenterCoord((sel + 6) % 12, rect);
+
+  svg.innerHTML += `<polygon points="${p0.x},${p0.y} ${p1.x},${p1.y} ${p2.x},${p2.y}" stroke="var(--accent)" stroke-width="1.5" stroke-opacity="0.35" fill="none" />`;
+  svg.innerHTML += `<line x1="${p0.x}" y1="${p0.y}" x2="${opp.x}" y2="${opp.y}" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3" stroke-opacity="0.45" />`;
+
+  const c = state.chart;
+  for (let b = 0; b < 12; b++) {
+    const allStars = [...c.palaces[b].majors, ...c.palaces[b].goods];
+    if (allStars.some(s => sihuaMap[s]?.key === "ki")) {
+      const from = getCenterCoord(b, rect);
+      const to = getCenterCoord((b + 6) % 12, rect);
+      svg.innerHTML += `<line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="#dc2626" stroke-width="2" stroke-dasharray="6 4" stroke-opacity="0.72" marker-end="url(#arrowKi)" />`;
+    }
+  }
+}
+
+function updateDetail(sel, sihuaMap) {
+  const c = state.chart;
+  const p = c.palaces[sel];
+  const opp = c.palaces[(sel + 6) % 12];
+  const modeLabel = state.mode === "natal" ? "선천(원국)" : FLOW_YEARS[state.mode].label;
+  document.getElementById("detailTitle").textContent = `[${modeLabel}] ${p.name}(${STEMS[p.stem]}${BRANCHES[sel]}) · 대한 ${p.ageRange}세`;
+
+  const majorsDesc = p.majors.map(s => `${s}(${BRIGHTNESS[s]?.[sel]||""})`).join(", ") || "공궁(대궁 차성)";
+  const shList = [...p.majors, ...p.goods].filter(s => sihuaMap[s]).map(s => `${s}(화${sihuaMap[s].label})`);
+  document.getElementById("detailBody").textContent =
+    `• 주성(밝기): ${majorsDesc}\n` +
+    `• 육길성/록존: ${[...p.goods, ...p.etcs].join(", ") || "없음"}\n` +
+    `• 육살성: ${p.bads.join(", ") || "없음"}\n` +
+    `• 사화(${modeLabel}): ${shList.join(", ") || "없음"}\n` +
+    `• 맞은편 대궁(충 대상): ${opp.name}(${BRANCHES[opp.branch]}) — 주성: ${opp.majors.join(", ") || "공궁"}`;
+}
+
+async function runAI(focusTopic = "") {
+  const key = document.getElementById("apiKey").value.trim();
+  const out = document.getElementById("aiOutput");
+  if (!key) { out.textContent = "먼저 Gemini API 키를 입력해 주세요."; return; }
+  if (!state.chart) { out.textContent = "먼저 명반을 세워 주세요."; return; }
+
+  const c = state.chart;
+  const summary = Object.values(c.palaces).map(p =>
+    `${p.name}(${BRANCHES[p.branch]}): 주성[${p.majors.map(s=>`${s}(${BRIGHTNESS[s]?.[p.branch]||""})`).join(",")||"공궁"}] 길성[${[...p.goods,...p.etcs].join(",")}] 살성[${p.bads.join(",")}]`
+  ).join("\n");
+
+  const prompt = `당신은 자미두수 전문 컨설턴트입니다. 아래 명반을 바탕으로 ${focusTopic ? `[${focusTopic}] 줌인 풀이` : "4단계 리포트(1. 명궁·신궁 성향과 장단점, 2. 육길성·육살성·생년사화 작용, 3. 2027~2029년 유년 흐름과 화기 충, 4. 현실적 전략)"}를 간결하고 설득력 있게 작성해 주세요.\n임의의 개운법은 배제하세요.\n\n이름: ${c.name}, 오행국: ${BUREAU_NAME[c.bureau]}, 음력 ${c.lunar.year}.${c.lunar.month}.${c.lunar.day}\n${summary}`;
+
+  out.textContent = "분석 중입니다...";
+  try {
+    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+    });
+    const data = await res.json();
+    out.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || JSON.stringify(data, null, 2);
+  } catch (err) {
+    out.textContent = "API 호출 오류: " + err.message;
+  }
+}
+
+document.getElementById("calcBtn").addEventListener("click", buildChart);
+document.getElementById("aiRunBtn").addEventListener("click", () => runAI(""));
+document.querySelectorAll("[data-q]").forEach(btn => {
+  btn.addEventListener("click", () => runAI(btn.dataset.q));
+});
+document.getElementById("modeBtn").addEventListener("click", (e) => {
+  const isDark = document.body.dataset.mode === "dark";
+  document.body.dataset.mode = isDark ? "light" : "dark";
+  e.target.textContent = isDark ? "다크 모드" : "라이트 모드";
+});
+document.getElementById("themeBtn").addEventListener("click", (e) => {
+  themeIdx = (themeIdx + 1) % THEMES.length;
+  const t = THEMES[themeIdx];
+  document.body.dataset.theme = t.id;
+  e.target.textContent = `테마: ${t.name}`;
+});
+window.addEventListener("resize", () => { if (state.chart) renderChart(); });
+</script>
+</body>
+</html>
