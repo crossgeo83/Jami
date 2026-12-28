@@ -11,7 +11,7 @@
     color-scheme: light;
     --rok-bg: #16a34a; --gwon-bg: #2563eb; --gwa-bg: #9333ea; --gi-bg: #dc2626;
   }
-  /* ================= 7가지 테마 (사주 앱과 100% 동일) ================= */
+  /* ================= 7가지 테마 ================= */
   body[data-mode="light"][data-theme="blue"]   { --bg:#EAEEF2; --surface:#F9FAFB; --surface-2:#DFE6EC; --border:#BAC6D2; --text:#1E2A36; --text-muted:#546575; --accent:#3B5978; --accent-soft:rgba(59,89,120,0.12);  --accent-fg:#F7F9FB; color-scheme: light; }
   body[data-mode="light"][data-theme="red"]    { --bg:#F2ECEC; --surface:#FBF9F9; --surface-2:#E8DCDC; --border:#D1BCBC; --text:#381F1F; --text-muted:#735050; --accent:#9E4747; --accent-soft:rgba(158,71,71,0.12);  --accent-fg:#FBF8F8; color-scheme: light; }
   body[data-mode="light"][data-theme="yellow"] { --bg:#F2EFE4; --surface:#FCFAF5; --surface-2:#E8E2CC; --border:#D1C7A5; --text:#38301B; --text-muted:#736646; --accent:#A6853A; --accent-soft:rgba(166,133,58,0.13); --accent-fg:#FCFAF5; color-scheme: light; }
@@ -158,29 +158,66 @@
   .yr-btn { padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
   .yr-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 
-  /* 천원지방 원형 명반 (12궁) */
-  .palace-wheel {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
+  /* ================= 천원지방 원형 명반 (SVG 12궁 + 중앙 사각 중궁) ================= */
+  .wheel-wrap {
+    width: 100%; max-width: 600px; margin: 0 auto;
+    position: relative; aspect-ratio: 1 / 1;
   }
-  @media (max-width: 520px) {
-    .palace-wheel { grid-template-columns: repeat(3, 1fr); }
+  .wheel-svg {
+    width: 100%; height: 100%; display: block;
+    user-select: none;
   }
-  .p-card {
+  .sector-path {
+    fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5;
+    cursor: pointer; transition: fill 0.15s, stroke 0.15s;
+  }
+  .sector-path:hover { fill: var(--accent-soft); }
+  .sector-path.is-ming { stroke: var(--accent); stroke-width: 2.5; fill: var(--accent-soft); }
+  .sector-path.is-year-ming { stroke: #d97706; stroke-width: 2.5; }
+  .sector-path.is-selected { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 2.8; }
+
+  .wheel-center-box {
+    position: absolute;
+    left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    width: 39%; height: 39%;
+    background: var(--surface);
+    border: 2px solid var(--accent);
+    border-radius: 10px;
+    padding: 8px;
+    display: flex; flex-direction: column; justify-content: center; align-items: center;
+    text-align: center;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    overflow: hidden;
+  }
+  .wc-title { font-size: 13px; font-weight: 800; color: var(--accent); line-height: 1.25; }
+  .wc-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
+  .wc-stars { font-size: 11px; font-weight: 700; margin-top: 4px; color: var(--text); line-height: 1.3; }
+  .wc-aux { font-size: 9.5px; color: var(--text-muted); margin-top: 3px; line-height: 1.25; }
+  @media (max-width: 480px) {
+    .wheel-center-box { width: 41%; height: 41%; padding: 5px; }
+    .wc-title { font-size: 11.5px; }
+    .wc-sub { font-size: 9px; }
+    .wc-stars { font-size: 9.5px; }
+    .wc-aux { font-size: 8.5px; }
+  }
+
+  /* 선택된 궁 하단 상세 스트립 */
+  .selected-palace-bar {
+    margin-top: 10px; padding: 10px 12px;
     background: var(--surface-2); border: 1px solid var(--border);
-    border-radius: 10px; padding: 7px 6px; min-height: 98px;
-    display: flex; flex-direction: column; justify-content: space-between;
-    cursor: pointer; transition: border-color 0.15s, background 0.15s;
+    border-radius: 10px; font-size: 12.5px;
   }
-  .p-card.is-ming { border: 2px solid var(--accent); background: var(--accent-soft); }
-  .p-card.is-year-ming { box-shadow: inset 0 0 0 2px #d97706; }
-  .p-card.is-selected { border-color: var(--accent); transform: translateY(-1px); }
-  .p-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; font-size: 11px; }
-  .p-name { font-weight: 800; color: var(--accent); }
-  .p-gz { font-size: 10.5px; font-weight: 700; opacity: 0.8; }
-  .p-stars { display: flex; flex-wrap: wrap; gap: 3px; margin: 5px 0; font-size: 11.5px; font-weight: 700; }
-  .p-daehan { font-size: 10px; color: var(--text-muted); font-weight: 600; display: flex; justify-content: space-between; }
+  .sp-head { display: flex; justify-content: space-between; align-items: center; font-weight: 800; color: var(--accent); margin-bottom: 5px; }
+  .sp-row { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; margin-top: 4px; }
+  .aux-tag {
+    padding: 1px 5px; border-radius: 4px; font-size: 11px; font-weight: 600;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-muted);
+  }
+  .aux-tag.good { color: #15803d; border-color: rgba(22,163,74,0.35); background: rgba(22,163,74,0.08); }
+  .aux-tag.bad  { color: #b91c1c; border-color: rgba(220,38,38,0.35); background: rgba(220,38,38,0.08); }
+  [data-mode="dark"] .aux-tag.good { color: #86efac; }
+  [data-mode="dark"] .aux-tag.bad  { color: #fca5a5; }
 
   /* 사화 배지 (쌍록·쌍기 포함) */
   .sihua-badge { display: inline-block; font-size: 9.5px; font-weight: 700; padding: 0 4px; border-radius: 4px; margin-left: 2px; line-height: 1.35; }
@@ -188,10 +225,10 @@
   .sihua-gwon { background: var(--gwon-bg); color: #fff; }
   .sihua-gwa { background: var(--gwa-bg); color: #fff; }
   .sihua-gi { background: var(--gi-bg); color: #fff; }
-  .sihua-double-rok { background: #14532d; color: #bbf7d0; border: 1px solid #4ade80; box-shadow: 0 0 5px rgba(34,197,94,0.45); }
-  .sihua-double-gi { background: #7f1d1d; color: #fecaca; border: 1px solid #f87171; box-shadow: 0 0 5px rgba(239,68,68,0.45); }
+  .sihua-double-rok { background: #14532d; color: #bbf7d0; border: 1px solid #4ade80; }
+  .sihua-double-gi { background: #7f1d1d; color: #fecaca; border: 1px solid #f87171; }
 
-  /* 탭 & 리포트 박스 (사주 앱과 100% 동일) */
+  /* 탭 & 리포트 박스 */
   .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 8px; margin-bottom: 10px; }
   .tab-btn { padding: 7px 12px; border-radius: 20px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
   .tab-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
@@ -321,8 +358,8 @@
 
       <div class="card">
         <div class="card-title">
-          <span>자미두수 12궁 명반 (천원지방)</span>
-          <span style="font-size:11px; color:var(--text-muted);" id="outYearLabel">선천 명반 기준</span>
+          <span>천원지방 원형 명반 (12궁 · 삼방사정)</span>
+          <span style="font-size:11px; color:var(--text-muted);" id="outYearLabel">선천 명반 기준 (궁 클릭 시 선 표시)</span>
         </div>
         <div class="year-switch">
           <button class="yr-btn active" onclick="setDisplayYear(0, this)">선천</button>
@@ -330,7 +367,13 @@
           <button class="yr-btn" onclick="setDisplayYear(2028, this)">2028 무신</button>
           <button class="yr-btn" onclick="setDisplayYear(2029, this)">2029 기유</button>
         </div>
-        <div class="palace-wheel" id="palaceWheel"></div>
+
+        <div class="wheel-wrap">
+          <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 600 600"></svg>
+          <div class="wheel-center-box" id="wheelCenter"></div>
+        </div>
+
+        <div class="selected-palace-bar" id="selectedPalaceBar"></div>
       </div>
     </div>
 
@@ -400,7 +443,6 @@ const NAPEUM_NUM = [
   2,5,6,3,2,4,6,3,5,4,
   6,2,5,4,3,2,5,6,3,2
 ];
-// 10천간 사화표 [화록, 화권, 화과, 화기]
 const SIHUA_TABLE = [
   ['염정','파군','무곡','태양'], // 甲
   ['천기','천량','자미','태음'], // 乙
@@ -416,9 +458,8 @@ const SIHUA_TABLE = [
 const SIHUA_TYPES = ['록','권','과','기'];
 
 function getSihuaMap(ganIdx) {
-  const arr = SIHUA_TABLE[ganIdx] || [];
   const map = {};
-  arr.forEach((star, i) => { map[star] = SIHUA_TYPES[i]; });
+  (SIHUA_TABLE[ganIdx] || []).forEach((star, i) => { map[star] = SIHUA_TYPES[i]; });
   return map;
 }
 
@@ -446,36 +487,63 @@ function getZiweiPos(day, bureau) {
   const q = Math.ceil(day / bureau);
   const diff = q * bureau - day;
   let pos = (2 + q - 1) % 12;
-  if (diff % 2 === 0) pos = (pos + diff) % 12;
-  else pos = (pos - diff + 12) % 12;
+  pos = diff % 2 === 0 ? (pos + diff) % 12 : (pos - diff + 12) % 12;
   return pos;
 }
 
 function placeMainStars(ziweiPos) {
   const stars = Array.from({ length: 12 }, () => []);
   const add = (pos, name) => stars[(pos + 12) % 12].push(name);
-  // 자미성계
-  add(ziweiPos, '자미');
-  add(ziweiPos - 1, '천기');
-  add(ziweiPos - 3, '태양');
-  add(ziweiPos - 4, '무곡');
-  add(ziweiPos - 5, '천동');
-  add(ziweiPos - 8, '염정');
-  // 천부성계
+  add(ziweiPos, '자미'); add(ziweiPos - 1, '천기'); add(ziweiPos - 3, '태양');
+  add(ziweiPos - 4, '무곡'); add(ziweiPos - 5, '천동'); add(ziweiPos - 8, '염정');
   const tianfuPos = (4 - ziweiPos + 12) % 12;
-  add(tianfuPos, '천부');
-  add(tianfuPos + 1, '태음');
-  add(tianfuPos + 2, '탐랑');
-  add(tianfuPos + 3, '거문');
-  add(tianfuPos + 4, '천상');
-  add(tianfuPos + 5, '천량');
-  add(tianfuPos + 6, '칠살');
-  add(tianfuPos + 10, '파군');
+  add(tianfuPos, '천부'); add(tianfuPos + 1, '태음'); add(tianfuPos + 2, '탐랑');
+  add(tianfuPos + 3, '거문'); add(tianfuPos + 4, '천상'); add(tianfuPos + 5, '천량');
+  add(tianfuPos + 6, '칠살'); add(tianfuPos + 10, '파군');
   return stars;
+}
+
+function placeAuxStars(yearG, yearJ, lunarM, hourJ) {
+  const aux = Array.from({ length: 12 }, () => []);
+  const add = (pos, name, type = '') => aux[(pos + 12) % 12].push({ name, type });
+
+  add(4 + (lunarM - 1), '좌보', 'good');
+  add(10 - (lunarM - 1), '우필', 'good');
+  add(10 - hourJ, '문창', 'good');
+  add(4 + hourJ, '문곡', 'good');
+
+  const guiYue = { 0:[1,7], 4:[1,7], 6:[1,7], 1:[0,8], 5:[0,8], 2:[11,9], 3:[11,9], 7:[6,2], 8:[3,5], 9:[3,5] };
+  const [gPos, yPos] = guiYue[yearG] || [1, 7];
+  add(gPos, '천괴', 'good'); add(yPos, '천월', 'good');
+
+  const luCunMap = [2, 3, 5, 6, 5, 6, 8, 9, 11, 0];
+  const luPos = luCunMap[yearG];
+  add(luPos, '록존', 'good'); add(luPos + 1, '경양', 'bad'); add(luPos - 1, '타라', 'bad');
+
+  let hwaStart = 2, yeongStart = 10;
+  if ([2,6,10].includes(yearJ)) { hwaStart = 1; yeongStart = 3; }
+  else if ([8,0,4].includes(yearJ)) { hwaStart = 2; yeongStart = 10; }
+  else if ([5,9,1].includes(yearJ)) { hwaStart = 3; yeongStart = 10; }
+  else { hwaStart = 9; yeongStart = 10; }
+  add(hwaStart + hourJ, '화성', 'bad'); add(yeongStart + hourJ, '영성', 'bad');
+
+  add(11 - hourJ, '지공', 'bad'); add(11 + hourJ, '지겁', 'bad');
+
+  let maPos = 2;
+  if ([2,6,10].includes(yearJ)) maPos = 8;
+  else if ([8,0,4].includes(yearJ)) maPos = 2;
+  else if ([5,9,1].includes(yearJ)) maPos = 11;
+  else maPos = 5;
+  add(maPos, '천마', '');
+
+  const hongLan = (3 - yearJ + 12) % 12;
+  add(hongLan, '홍란', 'good'); add(hongLan + 6, '천희', 'good');
+  return aux;
 }
 
 let currentChart = null;
 let displayYear = 0;
+let selectedBranch = 0;
 let currentTab = 0;
 let aiReportData = null;
 const STORAGE_KEY = 'ziwei_saved_profiles';
@@ -500,7 +568,6 @@ function calculateZiwei() {
   let [rawY, rawM, rawD] = dateVal.split('-').map(Number);
   let [hh, mm] = timeVal.split(':').map(Number);
 
-  // 진태양시·서머타임 보정
   const offsetMin = (useSolar ? 30 : 0) + (useSummer ? 60 : 0);
   let totalMin = hh * 60 + mm - offsetMin;
   let dayShift = 0;
@@ -529,29 +596,32 @@ function calculateZiwei() {
   const yearG = ((lunarY - 4) % 10 + 10) % 10;
   const yearJ = ((lunarY - 4) % 12 + 12) % 12;
 
-  // 명궁 위치 (寅=2에서 음력월 순행, 시진 역행)
   const mingPos = (2 + (lunarM - 1) - hourJ + 12) % 12;
-  // 오호둔법 (寅궁 시작 천간)
   const inStartGan = ((yearG % 5) * 2 + 2) % 10;
   const palaceStems = Array.from({ length: 12 }, (_, j) => (inStartGan + (j - 2 + 12) % 12) % 10);
 
   const bureau = getBureau(palaceStems[mingPos], mingPos);
   const ziweiPos = getZiweiPos(lunarD, bureau);
   const starsByBranch = placeMainStars(ziweiPos);
+  const auxByBranch = placeAuxStars(yearG, yearJ, lunarM, hourJ);
   const isClockwise = (yearG % 2 === 0 && gender === 'M') || (yearG % 2 === 1 && gender === 'F');
 
+  const palacesByBranch = {};
   const palaces = [];
   for (let i = 0; i < 12; i++) {
     const branch = (mingPos - i + 12) % 12;
     const step = isClockwise ? (branch - mingPos + 12) % 12 : (mingPos - branch + 12) % 12;
     const daehanStart = bureau + step * 10;
-    palaces.push({
+    const obj = {
       name: PALACE_NAMES[i],
       branch,
       stem: palaceStems[branch],
       stars: starsByBranch[branch],
+      auxStars: auxByBranch[branch],
       daehan: `${daehanStart}~${daehanStart + 9}세`
-    });
+    };
+    palaces.push(obj);
+    palacesByBranch[branch] = obj;
   }
 
   currentChart = {
@@ -559,8 +629,9 @@ function calculateZiwei() {
     korAge, lunarY, lunarM, lunarD, lunarLeap, rawY, rawM, rawD,
     adjH, adjM, hourJ, yearG, yearJ, mingPos, bureau, isClockwise,
     birthSihua: getSihuaMap(yearG),
-    palaces
+    palaces, palacesByBranch
   };
+  selectedBranch = mingPos;
   aiReportData = null;
 
   document.getElementById('outName').textContent = name;
@@ -581,8 +652,26 @@ function setDisplayYear(yr, btn) {
   document.querySelectorAll('.yr-btn').forEach(b => b.classList.remove('active'));
   btn.classList.add('active');
   document.getElementById('outYearLabel').textContent =
-    yr === 0 ? '선천 명반 기준' : `${yr}년 유년 사화 중첩 (쌍록·쌍기 표시)`;
+    yr === 0 ? '선천 명반 기준 (궁 클릭 시 선 표시)' : `${yr}년 유년 사화 중첩 (쌍록·쌍기 표시)`;
   renderWheel();
+}
+
+function selectPalaceBranch(b) {
+  selectedBranch = b;
+  renderWheel();
+}
+
+// SVG 부채꼴 좌표 계산
+function polarToXY(cx, cy, r, deg) {
+  const rad = (deg - 90) * Math.PI / 180;
+  return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)];
+}
+function sectorPath(cx, cy, rIn, rOut, aStart, aEnd) {
+  const [x1, y1] = polarToXY(cx, cy, rOut, aStart);
+  const [x2, y2] = polarToXY(cx, cy, rOut, aEnd);
+  const [x3, y3] = polarToXY(cx, cy, rIn, aEnd);
+  const [x4, y4] = polarToXY(cx, cy, rIn, aStart);
+  return `M ${x1} ${y1} A ${rOut} ${rOut} 0 0 1 ${x2} ${y2} L ${x3} ${y3} A ${rIn} ${rIn} 0 0 0 ${x4} ${y4} Z`;
 }
 
 function renderWheel() {
@@ -592,34 +681,101 @@ function renderWheel() {
   const yearJi = displayYear ? ((displayYear - 4) % 12 + 12) % 12 : null;
   const yearSihua = yearGan !== null ? getSihuaMap(yearGan) : null;
 
-  // 인(2)부터 12개 순서로 카드 배치
-  const html = c.palaces.map(p => {
-    const isMing = p.name === '명궁';
-    const isYearMing = yearJi !== null && p.branch === yearJi;
-    const starsHtml = p.stars.length
-      ? p.stars.map(s => `<span>${s}${getSihuaBadges(s, c.birthSihua, yearSihua)}</span>`).join('')
-      : `<span style="opacity:0.45; font-size:11px;">공궁</span>`;
-    return `
-      <div class="p-card ${isMing ? 'is-ming' : ''} ${isYearMing ? 'is-year-ming' : ''}">
-        <div class="p-top">
-          <span class="p-name">${p.name}</span>
-          <span class="p-gz">${GAN[p.stem]}${JI[p.branch]}</span>
-        </div>
-        <div class="p-stars">${starsHtml}</div>
-        <div class="p-daehan">
-          <span>${p.daehan}</span>
-          <span>${isYearMing ? '유년명' : ''}</span>
-        </div>
-      </div>`;
-  }).join('');
-  document.getElementById('palaceWheel').innerHTML = html;
+  const svg = document.getElementById('wheelSvg');
+  const cx = 300, cy = 300, rIn = 152, rOut = 290;
+  // 남쪽(오=6)을 12시 방향(0도)으로 두는 전통 방위 배치
+  const branchToAngle = (b) => ((b - 6 + 12) % 12) * 30 - 15;
+
+  let pathsHtml = '';
+  let labelsHtml = '';
+
+  for (let b = 0; b < 12; b++) {
+    const p = c.palacesByBranch[b];
+    const aStart = branchToAngle(b);
+    const aEnd = aStart + 30;
+    const aMid = aStart + 15;
+
+    const isMing = b === c.mingPos;
+    const isYearMing = yearJi !== null && b === yearJi;
+    const isSel = b === selectedBranch;
+
+    const cls = `sector-path ${isMing ? 'is-ming' : ''} ${isYearMing ? 'is-year-ming' : ''} ${isSel ? 'is-selected' : ''}`;
+    pathsHtml += `<path class="${cls}" d="${sectorPath(cx, cy, rIn, rOut, aStart, aEnd)}" onclick="selectPalaceBranch(${b})" />`;
+
+    // 텍스트 위치: 바깥(궁이름/간지), 중간(주성), 안쪽(대한나이)
+    const [nx, ny] = polarToXY(cx, cy, rOut - 22, aMid);
+    const [sx, sy] = polarToXY(cx, cy, (rIn + rOut) / 2, aMid);
+    const [dx, dy] = polarToXY(cx, cy, rIn + 18, aMid);
+
+    const mainStarTxt = p.stars.length ? p.stars.join('·') : '공궁';
+    const hasDoubleRok = p.stars.some(s => c.birthSihua[s] === '록' && yearSihua?.[s] === '록');
+    const hasDoubleGi  = p.stars.some(s => c.birthSihua[s] === '기' && yearSihua?.[s] === '기');
+    const sihuaMark = hasDoubleRok ? ' ★쌍록' : hasDoubleGi ? ' ★쌍기' : '';
+
+    labelsHtml += `
+      <g pointer-events="none">
+        <text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="middle"
+              font-size="11.5" font-weight="800" fill="var(--accent)">${p.name}</text>
+        <text x="${sx}" y="${sy - 6}" text-anchor="middle" dominant-baseline="middle"
+              font-size="11.5" font-weight="700" fill="var(--text)">${mainStarTxt}${sihuaMark}</text>
+        <text x="${sx}" y="${sy + 9}" text-anchor="middle" dominant-baseline="middle"
+              font-size="10" font-weight="600" fill="var(--text-muted)">${GAN[p.stem]}${JI[b]}</text>
+        <text x="${dx}" y="${dy}" text-anchor="middle" dominant-baseline="middle"
+              font-size="9" font-weight="600" fill="var(--text-muted)">${p.daehan}</text>
+      </g>`;
+  }
+
+  // 삼방사정 & 충(대궁) 선 그리기
+  const chongB = (selectedBranch + 6) % 12;
+  const sam1B = (selectedBranch + 4) % 12;
+  const sam2B = (selectedBranch + 8) % 12;
+  const [p0x, p0y] = polarToXY(cx, cy, rIn, branchToAngle(selectedBranch) + 15);
+  const [pCx, pCy] = polarToXY(cx, cy, rIn, branchToAngle(chongB) + 15);
+  const [p1x, p1y] = polarToXY(cx, cy, rIn, branchToAngle(sam1B) + 15);
+  const [p2x, p2y] = polarToXY(cx, cy, rIn, branchToAngle(sam2B) + 15);
+
+  const linesHtml = `
+    <g pointer-events="none">
+      <line x1="${p0x}" y1="${p0y}" x2="${pCx}" y2="${pCy}" stroke="#dc2626" stroke-width="2" stroke-dasharray="5,4" opacity="0.85" />
+      <polygon points="${p0x},${p0y} ${p1x},${p1y} ${p2x},${p2y}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.6" opacity="0.7" />
+    </g>`;
+
+  svg.innerHTML = pathsHtml + linesHtml + labelsHtml;
+
+  // 중앙 사각형 중궁 정보
+  const selP = c.palacesByBranch[selectedBranch];
+  const selAux = selP.auxStars.map(a => a.name).join(', ') || '없음';
+  document.getElementById('wheelCenter').innerHTML = `
+    <div class="wc-title">${selP.name} (${GAN[selP.stem]}${JI[selP.branch]})</div>
+    <div class="wc-sub">${BUREAU_NAME[c.bureau]} · 대한 ${selP.daehan}</div>
+    <div class="wc-stars">${selP.stars.map(s => `${s}${getSihuaBadges(s, c.birthSihua, yearSihua)}`).join(' ') || '공궁'}</div>
+    <div class="wc-aux">${selAux}</div>
+  `;
+
+  // 하단 선택 궁 상세 바
+  const mainHtml = selP.stars.length
+    ? selP.stars.map(s => `<span><strong>${s}</strong>${getSihuaBadges(s, c.birthSihua, yearSihua)}</span>`).join(' ')
+    : '<span style="opacity:0.6">공궁 (대궁 차성)</span>';
+  const auxHtml = selP.auxStars.length
+    ? selP.auxStars.map(a => `<span class="aux-tag ${a.type}">${a.name}${getSihuaBadges(a.name, c.birthSihua, yearSihua)}</span>`).join('')
+    : '<span style="opacity:0.5; font-size:11px;">없음</span>';
+
+  document.getElementById('selectedPalaceBar').innerHTML = `
+    <div class="sp-head">
+      <span>선택됨: ${selP.name} (${GAN[selP.stem]}${JI[selP.branch]})</span>
+      <span style="font-size:11px; color:var(--text-muted);">대궁(충): ${c.palacesByBranch[chongB].name} · 대한 ${selP.daehan}</span>
+    </div>
+    <div class="sp-row"><span style="color:var(--text-muted); font-size:11px; font-weight:700;">주성:</span> ${mainHtml}</div>
+    <div class="sp-row"><span style="color:var(--text-muted); font-size:11px; font-weight:700;">보조성:</span> ${auxHtml}</div>
+  `;
 }
 
 function buildZiweiSummaryText() {
   const c = currentChart;
-  const pLines = c.palaces.map(p =>
-    `- ${p.name}(${GAN[p.stem]}${JI[p.branch]}, 대한 ${p.daehan}): ${p.stars.join(', ') || '공궁'}`
-  ).join('\n');
+  const pLines = c.palaces.map(p => {
+    const auxList = p.auxStars.map(a => a.name).join(', ');
+    return `- ${p.name}(${GAN[p.stem]}${JI[p.branch]}, 대한 ${p.daehan}): 주성[${p.stars.join(', ') || '공궁'}] / 보조성[${auxList || '없음'}]`;
+  }).join('\n');
   const bSihua = Object.entries(c.birthSihua).map(([s, t]) => `${s}(화${t})`).join(', ');
   return `이름: ${c.name}, 구분: ${c.myeongText}, 연제: ${c.korAge}세
 음력: ${c.lunarY}년 ${c.lunarM}월 ${c.lunarD}일${c.lunarLeap ? '(윤달)' : ''} ${JI[c.hourJ]}시
@@ -661,7 +817,7 @@ ${buildZiweiSummaryText()}
 
 반드시 아래 JSON 형식으로만 응답하세요:
 {
-  "myeong": "명궁 주성과 오행국, 삼방사정을 바탕으로 한 핵심 성향 및 그릇 분석",
+  "myeong": "명궁 주성·보조성과 오행국, 삼방사정을 바탕으로 한 핵심 성향 및 그릇 분석",
   "sihua": "생년 사화(화록·화권·화과·화기)가 어느 궁에 들어갔는지와 주요 12궁(부처궁·재백궁·관록궁·전택궁 등)의 구체적 사건 구조 풀이",
   "daehan": "현재 나이(${currentChart.korAge}세)가 지나고 있는 대한의 흐름과 다가오는 10년 변화 포인트 분석",
   "year2027": "2027년 정미(丁未)년 유년 사화 및 부처·재백·관록궁의 흐름과 대응 전략",
@@ -683,7 +839,7 @@ async function askCustomQuestion(qText) {
   const q = (qText || document.getElementById('qaInput')?.value || '').trim();
   if (!q) return;
   const box = document.getElementById('qaAnswerBox');
-  if (box) box.innerHTML = `<div class="report-section"><h4>추가항목: ${q}</h4>⏳ 자미두수 12궁과 사화 근거를 바탕으로 분석 중입니다...</div>`;
+  if (box) box.innerHTML = `<div class="report-section"><h4>추가항목: ${q}</h4>⏳ 자미두수 12궁과 주성·보조성·사화 근거를 바탕으로 분석 중입니다...</div>`;
   try {
     const prompt = `당신은 자미두수 전문가입니다. 'AI', '개운', '의뢰인' 단어를 사용하지 말고 '${currentChart.name}'님 호칭을 사용하세요. 아래 명반 데이터를 바탕으로 질문에 대해 구체적인 궁(명궁·부처궁·재백궁·관록궁 등)과 별·사화를 근거로 들어 냉철하게 분석하세요.
 [자미두수 명반 데이터]
@@ -697,7 +853,6 @@ ${q}`;
   }
 }
 
-// 개운 항목 (사주 → 자미두수 / 두수로 치환)
 const GAEUN_PARTS = [
   {
     title: '<파트 1> 자미두수에서 치성교화로 넘어가기 전에 깔아두는 교화.',
@@ -974,7 +1129,7 @@ function renderReport(idx) {
   }
 }
 
-/* 테마·API·저장소·모달 공통 유틸 (사주 앱과 동일) */
+/* 테마·API·저장소·모달 공통 유틸 */
 function getSavedProfiles() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); } catch (e) { return []; } }
 function renderSavedBar() {
   const list = getSavedProfiles(); const bar = document.getElementById('savedBar');
