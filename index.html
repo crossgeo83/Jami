@@ -158,14 +158,21 @@
   .yr-btn { padding: 5px 11px; border-radius: 99px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-size: 12px; font-weight: 700; cursor: pointer; }
   .yr-btn.active { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 
-  /* ================= 천원지방 원형 명반 (SVG 12궁 + 중앙 사각 중궁) ================= */
+  /* ================= 천원지방 원형 명반 (SVG 12궁 + 중앙 네모 + 최상단 오버레이 선) ================= */
   .wheel-wrap {
     width: 100%; max-width: 600px; margin: 0 auto;
     position: relative; aspect-ratio: 1 / 1;
   }
   .wheel-svg {
     width: 100%; height: 100%; display: block;
-    user-select: none;
+    user-select: none; position: relative; z-index: 1;
+  }
+  /* 삼각형·화살표를 네모 위로 반투명하게 띄우는 오버레이 SVG */
+  .wheel-overlay-svg {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    z-index: 5;
   }
   .sector-path {
     fill: var(--surface-2); stroke: var(--border); stroke-width: 1.5;
@@ -189,6 +196,7 @@
     text-align: center;
     box-shadow: 0 4px 16px rgba(0,0,0,0.08);
     overflow: hidden;
+    z-index: 2;
   }
   .wc-title { font-size: 15px; font-weight: 800; color: var(--accent); line-height: 1.25; }
   .wc-sub { font-size: 10.5px; color: var(--text-muted); margin-top: 2px; font-weight: 600; }
@@ -371,6 +379,8 @@
         <div class="wheel-wrap">
           <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 600 600"></svg>
           <div class="wheel-center-box" id="wheelCenter"></div>
+          <!-- 삼방사정 삼각형·충 화살표 최상단 반투명 오버레이 -->
+          <svg class="wheel-overlay-svg" id="wheelOverlaySvg" viewBox="0 0 600 600"></svg>
         </div>
 
         <div class="selected-palace-bar" id="selectedPalaceBar"></div>
@@ -690,6 +700,7 @@ function renderWheel() {
 
   const sihuaColor = { '록': '#16a34a', '권': '#2563eb', '과': '#9333ea', '기': '#dc2626' };
   const svg = document.getElementById('wheelSvg');
+  const overlaySvg = document.getElementById('wheelOverlaySvg');
   const cx = 300, cy = 300, rIn = 148, rOut = 294;
   const branchToAngle = (b) => ((b - 6 + 12) % 12) * 30 - 15;
 
@@ -754,6 +765,9 @@ function renderWheel() {
       </g>`;
   }
 
+  svg.innerHTML = pathsHtml + labelsHtml;
+
+  // 최상단 반투명 오버레이: 삼방사정 삼각형 + 충(대궁) 화살표
   const chongB = (selectedBranch + 6) % 12;
   const sam1B = (selectedBranch + 4) % 12;
   const sam2B = (selectedBranch + 8) % 12;
@@ -762,14 +776,24 @@ function renderWheel() {
   const [p1x, p1y] = polarToXY(cx, cy, rIn, branchToAngle(sam1B) + 15);
   const [p2x, p2y] = polarToXY(cx, cy, rIn, branchToAngle(sam2B) + 15);
 
-  const linesHtml = `
-    <g pointer-events="none">
-      <line x1="${p0x}" y1="${p0y}" x2="${pCx}" y2="${pCy}" stroke="#dc2626" stroke-width="2.2" stroke-dasharray="5,4" opacity="0.9" />
-      <polygon points="${p0x},${p0y} ${p1x},${p1y} ${p2x},${p2y}" fill="var(--accent-soft)" stroke="var(--accent)" stroke-width="1.8" opacity="0.75" />
-    </g>`;
+  overlaySvg.innerHTML = `
+    <defs>
+      <marker id="chongArrow" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+        <path d="M0,1 L7,4 L0,7 Z" fill="#dc2626" opacity="0.78" />
+      </marker>
+    </defs>
+    <polygon points="${p0x},${p0y} ${p1x},${p1y} ${p2x},${p2y}"
+             fill="var(--accent)" fill-opacity="0.11"
+             stroke="var(--accent)" stroke-width="2.2" stroke-opacity="0.62" />
+    <line x1="${p0x}" y1="${p0y}" x2="${pCx}" y2="${pCy}"
+          stroke="#dc2626" stroke-width="2.2" stroke-dasharray="6,5"
+          stroke-opacity="0.68" marker-end="url(#chongArrow)" />
+    <circle cx="${p0x}" cy="${p0y}" r="4.5" fill="var(--accent)" opacity="0.82" />
+    <circle cx="${p1x}" cy="${p1y}" r="3.5" fill="var(--accent)" opacity="0.65" />
+    <circle cx="${p2x}" cy="${p2y}" r="3.5" fill="var(--accent)" opacity="0.65" />
+  `;
 
-  svg.innerHTML = pathsHtml + linesHtml + labelsHtml;
-
+  // 중앙 네모 (정보 유지)
   const selP = c.palacesByBranch[selectedBranch];
   const selAux = selP.auxStars.map(a => a.name).join(', ') || '없음';
   document.getElementById('wheelCenter').innerHTML = `
@@ -779,6 +803,7 @@ function renderWheel() {
     <div class="wc-aux">${selAux}</div>
   `;
 
+  // 하단 선택 궁 상세 바
   const mainHtml = selP.stars.length
     ? selP.stars.map(s => `<span><strong>${s}</strong>${getSihuaBadges(s, c.birthSihua, yearSihua)}</span>`).join(' ')
     : '<span style="opacity:0.6">공궁 (대궁 차성)</span>';
