@@ -37,12 +37,8 @@
   }
   .app-container { width: 100%; max-width: 680px; margin: 0 auto; padding: 12px; }
 
-  /* 결과 2단 가변 레이아웃 (모바일: 세로 / 와이드: 좌측 명반 + 우측 리포트) */
-  .result-layout {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-  }
+  /* 결과 2단 가변 레이아웃 (모바일: 세로 / 와이드: 좌측 원형 명반 + 우측 리포트) */
+  .result-layout { display: flex; flex-direction: column; gap: 12px; }
   @media (min-width: 768px) {
     .app-container { max-width: 1280px; padding: 18px 22px; }
     .form-grid { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
@@ -207,7 +203,7 @@
     position: absolute;
     left: 50%; top: 50%;
     transform: translate(-50%, -50%);
-    width: 34%; height: 34%;
+    width: 33%; height: 33%;
     background: var(--surface);
     border: 2px solid var(--accent);
     border-radius: 12px;
@@ -223,10 +219,10 @@
   .wc-stars { font-size: 11px; font-weight: 700; margin-top: 3px; color: var(--text); line-height: 1.25; }
   .wc-aux { font-size: 8.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.2; }
   @media (max-width: 480px) {
-    .wheel-center-box { width: 35%; height: 35%; padding: 4px; }
-    .wc-title { font-size: 10.5px; }
+    .wheel-center-box { width: 34%; height: 34%; padding: 4px; }
+    .wc-title { font-size: 10px; }
     .wc-sub { font-size: 7.5px; }
-    .wc-stars { font-size: 9px; }
+    .wc-stars { font-size: 8.8px; }
     .wc-aux { font-size: 7px; }
   }
 
@@ -382,7 +378,7 @@
     </div>
   </div>
 
-  <!-- 조회 완료 후 표시되는 결과 영역 (와이드 창: 좌측 명반 / 우측 리포트) -->
+  <!-- 조회 완료 후 표시되는 결과 영역 (와이드 창: 좌측 원형 명반 / 우측 리포트) -->
   <div id="resultSection">
     <div class="result-layout">
       <div id="captureArea">
@@ -518,9 +514,7 @@ const BRIGHTNESS = {
   '파군': ['묘','왕','득','함','왕','평','묘','왕','득','함','왕','평']
 };
 
-function getBrightness(star, branch) {
-  return BRIGHTNESS[star]?.[branch] || '';
-}
+function getBrightness(star, branch) { return BRIGHTNESS[star]?.[branch] || ''; }
 function getBrightnessClass(b) {
   if (b === '묘' || b === '왕') return 'bright-high';
   if (b === '함' || b === '불') return 'bright-low';
@@ -539,7 +533,6 @@ function getSihuaBadges(starName, birthSihua, daehanSihua, yearSihua) {
   const dType = daehanSihua?.[starName];
   const yType = yearSihua?.[starName];
   if (!bType && !dType && !yType) return '';
-
   let html = '';
   if (bType && yType && bType === yType) {
     const cls = bType === '록' ? 'sihua-double-rok' : bType === '기' ? 'sihua-double-gi' : `sihua-${map[bType]}`;
@@ -798,13 +791,12 @@ function renderWheel() {
     const cls = `sector-path ${isMing ? 'is-ming' : ''} ${isYearMing ? 'is-year-ming' : ''} ${isSel ? 'is-selected' : ''}`;
     pathsHtml += `<path class="${cls}" d="${sectorPath(cx, cy, rIn, rOut, aStart, aEnd)}" onclick="selectPalaceBranch(${b})" />`;
 
-    // 좌우(3시=9유, 9시=3묘) 부채꼴 겹침 방지를 위한 반지름 배치
-    const [nx, ny] = polarToXY(cx, cy, rOut - 18, aMid);   // 궁 이름
-    const [sx, sy] = polarToXY(cx, cy, rOut - 50, aMid);   // 주성 (2줄 지원)
-    const [bx, by] = polarToXY(cx, cy, rIn + 52, aMid);    // 사화 배지
-    const [dx, dy] = polarToXY(cx, cy, rIn + 20, aMid);    // 간지 + 대한 나이
+    const [nx, ny] = polarToXY(cx, cy, rOut - 18, aMid);
+    const [sx, sy] = polarToXY(cx, cy, rOut - 50, aMid);
+    const [bx, by] = polarToXY(cx, cy, rIn + 52, aMid);
+    const [dx, dy] = polarToXY(cx, cy, rIn + 20, aMid);
 
-    // 1순위: 주성 (2개면 위/아래 2줄로 배치해 좌우 겹침 제거)
+    // 주성 2개면 위/아래 2줄 배치로 겹침 제거
     let starSvg = '';
     if (!p.stars.length) {
       starSvg = `<text x="${sx}" y="${sy}" text-anchor="middle" dominant-baseline="middle" font-size="11.5" font-weight="800" fill="var(--text-muted)">공궁</text>`;
@@ -818,7 +810,6 @@ function renderWheel() {
         <text x="${sx}" y="${sy + 7}" text-anchor="middle" dominant-baseline="middle" font-size="10.8" font-weight="900" fill="var(--text)">${s2}(${getBrightness(s2, b)})</text>`;
     }
 
-    // 1순위: 사화 배지
     const badges = [];
     p.stars.forEach(s => {
       const bT = c.birthSihua?.[s];
@@ -865,7 +856,7 @@ function renderWheel() {
 
   svg.innerHTML = pathsHtml + labelsHtml;
 
-  // 최상단 반투명 오버레이 (선 투명도 낮춰서 중앙 네모 글씨 보호)
+  // 최상단 반투명 오버레이 (선 투명도 낮춰서 중앙 글씨 보호)
   const chongB = (selectedBranch + 6) % 12;
   const sam1B = (selectedBranch + 4) % 12;
   const sam2B = (selectedBranch + 8) % 12;
@@ -882,21 +873,21 @@ function renderWheel() {
     </defs>
     <polygon points="${p0x},${p0y} ${p1x},${p1y} ${p2x},${p2y}"
              fill="var(--accent)" fill-opacity="0.06"
-             stroke="var(--accent)" stroke-width="1.8" stroke-opacity="0.45" />
+             stroke="var(--accent)" stroke-width="1.8" stroke-opacity="0.42" />
     <line x1="${p0x}" y1="${p0y}" x2="${pCx}" y2="${pCy}"
           stroke="#dc2626" stroke-width="1.8" stroke-dasharray="5,4"
-          stroke-opacity="0.45" marker-end="url(#chongArrow)" />
+          stroke-opacity="0.42" marker-end="url(#chongArrow)" />
     <circle cx="${p0x}" cy="${p0y}" r="4.5" fill="var(--accent)" opacity="0.9" />
     <circle cx="${p1x}" cy="${p1y}" r="3.5" fill="var(--accent)" opacity="0.7" />
     <circle cx="${p2x}" cy="${p2y}" r="3.5" fill="var(--accent)" opacity="0.7" />
   `;
 
-  // 중앙 네모
+  // 중앙 네모 (안쪽 원에 쏙 들어가는 크기)
   const selP = c.palacesByBranch[selectedBranch];
   const selAux = selP.auxStars.map(a => a.name).join(', ') || '없음';
   const selStarsCenter = selP.stars.map(s => {
     const br = getBrightness(s, selP.branch);
-    return `${s}(${br})${getSihuaBadges(s, c.birthSihua, c.daehanSihua, yearSihua)}`;
+    return `${s}(${br})`;
   }).join(' ') || '공궁';
 
   document.getElementById('wheelCenter').innerHTML = `
@@ -906,7 +897,7 @@ function renderWheel() {
     <div class="wc-aux">${selAux}</div>
   `;
 
-  // 하단 선택 궁 상세 바
+  // 하단 선택 궁 상세 바 (사화 배지 전체 선명하게)
   const mainHtml = selP.stars.length
     ? selP.stars.map(s => {
         const br = getBrightness(s, selP.branch);
