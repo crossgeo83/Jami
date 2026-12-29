@@ -36,9 +36,30 @@
     transition: background 0.15s, color 0.15s; accent-color: var(--accent);
   }
   .app-container { width: 100%; max-width: 680px; margin: 0 auto; padding: 12px; }
+
+  /* 결과 2단 가변 레이아웃 (모바일: 세로 / 와이드: 좌측 명반 + 우측 리포트) */
+  .result-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
   @media (min-width: 768px) {
-    .app-container { max-width: 1180px; padding: 18px 22px; }
+    .app-container { max-width: 1280px; padding: 18px 22px; }
     .form-grid { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
+  }
+  @media (min-width: 1024px) {
+    .result-layout {
+      display: grid;
+      grid-template-columns: minmax(480px, 1.05fr) minmax(420px, 0.95fr);
+      gap: 16px;
+      align-items: start;
+    }
+    .report-card {
+      position: sticky;
+      top: 16px;
+      max-height: calc(100vh - 32px);
+      overflow-y: auto;
+    }
   }
 
   /* 헤더 */
@@ -355,67 +376,69 @@
         <label><input type="checkbox" id="chkYaja"> 야자시 적용</label>
       </div>
       <div class="form-btn-row">
-        <button class="btn-submit" onclick="calculateZiwei()">자미두수 명반 보기 & 기본 분석</button>
+        <button class="btn-submit" onclick="calculateZiwei()">명반 보기 & 기본 분석</button>
         <button type="button" class="btn-save" onclick="saveCurrentProfile()">💾 명식 저장</button>
       </div>
     </div>
   </div>
 
-  <!-- 조회 완료 후 표시되는 결과 영역 -->
+  <!-- 조회 완료 후 표시되는 결과 영역 (와이드 창: 좌측 명반 / 우측 리포트) -->
   <div id="resultSection">
-    <div id="captureArea">
-      <div class="profile-banner">
-        <div>
-          <div class="profile-name-row">
-            <span class="profile-name" id="outName"></span>
-            <span class="badge-myeong" id="outMyeong"></span>
-            <span class="badge-age" id="outAge"></span>
+    <div class="result-layout">
+      <div id="captureArea">
+        <div class="profile-banner">
+          <div>
+            <div class="profile-name-row">
+              <span class="profile-name" id="outName"></span>
+              <span class="badge-myeong" id="outMyeong"></span>
+              <span class="badge-age" id="outAge"></span>
+            </div>
+            <div class="profile-meta" id="outMeta"></div>
           </div>
-          <div class="profile-meta" id="outMeta"></div>
+          <div class="profile-meta" id="outBureauInfo" style="font-weight:700; color:var(--accent);"></div>
         </div>
-        <div class="profile-meta" id="outBureauInfo" style="font-weight:700; color:var(--accent);"></div>
+
+        <div class="card" style="margin-bottom:0;">
+          <div class="card-title">
+            <span>천원지방 원형 명반 (12궁 · 삼방사정 · 신궁)</span>
+            <span style="font-size:11px; color:var(--text-muted);" id="outYearLabel">선천 명반 기준 (궁 클릭 시 선 표시)</span>
+          </div>
+          <div class="year-switch">
+            <button class="yr-btn active" onclick="setDisplayYear(0, this)">선천</button>
+            <button class="yr-btn" onclick="setDisplayYear(2027, this)">2027 정미</button>
+            <button class="yr-btn" onclick="setDisplayYear(2028, this)">2028 무신</button>
+            <button class="yr-btn" onclick="setDisplayYear(2029, this)">2029 기유</button>
+          </div>
+
+          <div class="wheel-wrap">
+            <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 600 600"></svg>
+            <div class="wheel-center-box" id="wheelCenter"></div>
+            <svg class="wheel-overlay-svg" id="wheelOverlaySvg" viewBox="0 0 600 600"></svg>
+          </div>
+
+          <div class="selected-palace-bar" id="selectedPalaceBar"></div>
+        </div>
       </div>
 
-      <div class="card">
+      <!-- 우측 (와이드 창) / 하단 (모바일): 6탭 리포트 & Q&A -->
+      <div class="card report-card" style="margin-bottom:0;">
         <div class="card-title">
-          <span>천원지방 원형 명반 (12궁 · 삼방사정 · 신궁)</span>
-          <span style="font-size:11px; color:var(--text-muted);" id="outYearLabel">선천 명반 기준 (궁 클릭 시 선 표시)</span>
+          <span>자미두수 분석 리포트 (2027~2029)</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn-icon" id="btnCopyAi" onclick="copyAiReportText()">📋 리포트 복사</button>
+            <button class="btn-ai" id="btnGenAi" onclick="generateAiReport()">✨ 상세 분석 리포트 생성</button>
+          </div>
         </div>
-        <div class="year-switch">
-          <button class="yr-btn active" onclick="setDisplayYear(0, this)">선천</button>
-          <button class="yr-btn" onclick="setDisplayYear(2027, this)">2027 정미</button>
-          <button class="yr-btn" onclick="setDisplayYear(2028, this)">2028 무신</button>
-          <button class="yr-btn" onclick="setDisplayYear(2029, this)">2029 기유</button>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="showTab(0, this)">1. 명궁·성요 풀이</button>
+          <button class="tab-btn" onclick="showTab(1, this)">2. 생년 사화 및 12궁</button>
+          <button class="tab-btn" onclick="showTab(2, this)">3. 대한 주기</button>
+          <button class="tab-btn" onclick="showTab(3, this)">4. 3년 운의 흐름(2027~2029)</button>
+          <button class="tab-btn" onclick="showTab(4, this)">5. 추가 항목 Q&A</button>
+          <button class="tab-btn" onclick="showTab(5, this)">6. 개운 항목</button>
         </div>
-
-        <div class="wheel-wrap">
-          <svg class="wheel-svg" id="wheelSvg" viewBox="0 0 600 600"></svg>
-          <div class="wheel-center-box" id="wheelCenter"></div>
-          <svg class="wheel-overlay-svg" id="wheelOverlaySvg" viewBox="0 0 600 600"></svg>
-        </div>
-
-        <div class="selected-palace-bar" id="selectedPalaceBar"></div>
+        <div id="reportContent" class="report-box"></div>
       </div>
-    </div>
-
-    <!-- 자미두수 6탭 리포트 & Q&A -->
-    <div class="card">
-      <div class="card-title">
-        <span>자미두수 분석 리포트 (2027~2029)</span>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn-icon" id="btnCopyAi" onclick="copyAiReportText()">📋 리포트 복사</button>
-          <button class="btn-ai" id="btnGenAi" onclick="generateAiReport()">✨ 상세 분석 리포트 생성</button>
-        </div>
-      </div>
-      <div class="tabs">
-        <button class="tab-btn active" onclick="showTab(0, this)">1. 명궁·성요 풀이</button>
-        <button class="tab-btn" onclick="showTab(1, this)">2. 생년 사화 및 12궁</button>
-        <button class="tab-btn" onclick="showTab(2, this)">3. 대한 주기</button>
-        <button class="tab-btn" onclick="showTab(3, this)">4. 3년 운의 흐름(2027~2029)</button>
-        <button class="tab-btn" onclick="showTab(4, this)">5. 추가 항목 Q&A</button>
-        <button class="tab-btn" onclick="showTab(5, this)">6. 개운 항목</button>
-      </div>
-      <div id="reportContent" class="report-box"></div>
     </div>
   </div>
 </div>
@@ -478,7 +501,6 @@ const SIHUA_TABLE = [
 ];
 const SIHUA_TYPES = ['록','권','과','기'];
 
-// 14주성 12지지(子=0 ~ 亥=11) 묘왕리함(밝기 등급) 표준표
 const BRIGHTNESS = {
   '자미': ['평','묘','묘','왕','함','왕','묘','묘','왕','평','한','왕'],
   '천기': ['묘','함','득','왕','리','평','묘','함','득','왕','리','평'],
@@ -648,7 +670,6 @@ function calculateZiwei() {
   const yearG = ((lunarY - 4) % 10 + 10) % 10;
   const yearJ = ((lunarY - 4) % 12 + 12) % 12;
 
-  // 명궁(寅에서 음력월 순행, 시진 역행) & 신궁(寅에서 음력월 순행, 시진 순행)
   const mingPos = (2 + (lunarM - 1) - hourJ + 12) % 12;
   const shinPos = (2 + (lunarM - 1) + hourJ) % 12;
 
@@ -859,7 +880,6 @@ function renderWheel() {
     <circle cx="${p2x}" cy="${p2y}" r="3.5" fill="var(--accent)" opacity="0.65" />
   `;
 
-  // 중앙 네모
   const selP = c.palacesByBranch[selectedBranch];
   const selAux = selP.auxStars.map(a => a.name).join(', ') || '없음';
   const selStarsCenter = selP.stars.map(s => {
@@ -874,7 +894,6 @@ function renderWheel() {
     <div class="wc-aux">${selAux}</div>
   `;
 
-  // 하단 선택 궁 상세 바
   const mainHtml = selP.stars.length
     ? selP.stars.map(s => {
         const br = getBrightness(s, selP.branch);
@@ -934,7 +953,7 @@ async function callGemini(promptText, expectJson = false) {
 }
 
 async function generateAiReport() {
-  if (!currentChart) return alert('먼저 생년월일과 시간을 입력하고 [자미두수 명반 보기]를 눌러주세요.');
+  if (!currentChart) return alert('먼저 생년월일과 시간을 입력하고 [명반 보기 & 기본 분석]을 눌러주세요.');
   const btn = document.getElementById('btnGenAi');
   btn.disabled = true; btn.textContent = '⏳ 분석 중...';
   try {
