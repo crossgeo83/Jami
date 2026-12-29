@@ -779,7 +779,7 @@ function renderWheel() {
   const sihuaColor = { '록': '#16a34a', '권': '#2563eb', '과': '#9333ea', '기': '#dc2626' };
   const svg = document.getElementById('wheelSvg');
   const overlaySvg = document.getElementById('wheelOverlaySvg');
-  const cx = 300, cy = 300, rIn = 148, rOut = 294;
+  const cx = 300, cy = 300, rIn = 144, rOut = 296;
   const branchToAngle = (b) => ((b - 6 + 12) % 12) * 30 - 15;
 
   let pathsHtml = '';
@@ -798,42 +798,47 @@ function renderWheel() {
     const cls = `sector-path ${isMing ? 'is-ming' : ''} ${isYearMing ? 'is-year-ming' : ''} ${isSel ? 'is-selected' : ''}`;
     pathsHtml += `<path class="${cls}" d="${sectorPath(cx, cy, rIn, rOut, aStart, aEnd)}" onclick="selectPalaceBranch(${b})" />`;
 
-    const [nx, ny] = polarToXY(cx, cy, rOut - 20, aMid);
-    const [sx, sy] = polarToXY(cx, cy, (rIn + rOut) / 2 + 2, aMid);
-    const [bx, by] = polarToXY(cx, cy, rIn + 38, aMid);
-    const [dx, dy] = polarToXY(cx, cy, rIn + 16, aMid);
+    // 중요도별 반지름 배치 (바깥: 궁이름 / 중상: 주성 크게 / 중하: 사화 크게 / 안쪽: 간지·대한 작게)
+    const [nx, ny] = polarToXY(cx, cy, rOut - 18, aMid);
+    const [sx, sy] = polarToXY(cx, cy, rOut - 48, aMid);
+    const [bx, by] = polarToXY(cx, cy, rOut - 84, aMid);
+    const [gx, gy] = polarToXY(cx, cy, rIn + 34, aMid);
+    const [dx, dy] = polarToXY(cx, cy, rIn + 15, aMid);
 
+    // 1순위: 주성 (크고 굵게)
     const starText = p.stars.length
       ? p.stars.map(s => `${s}(${getBrightness(s, b)})`).join('·')
       : '공궁';
 
-    let badgeSvg = '';
+    // 1순위: 사화 배지 (대폭 확대 & 고대비)
     const badges = [];
     p.stars.forEach(s => {
       const bT = c.birthSihua?.[s];
       const dT = c.daehanSihua?.[s];
       const yT = yearSihua?.[s];
       if (bT && yT && bT === yT) {
-        badges.push({ txt: `쌍${bT}`, bg: bT === '록' ? '#14532d' : '#7f1d1d', stroke: 'none' });
+        badges.push({ txt: `쌍${bT}`, bg: bT === '록' ? '#14532d' : '#7f1d1d', fg: '#fff', stroke: bT === '록' ? '#4ade80' : '#f87171', sw: 1.5 });
       } else {
-        if (bT) badges.push({ txt: `생${bT}`, bg: sihuaColor[bT], stroke: 'none' });
-        if (yT) badges.push({ txt: `유${yT}`, bg: sihuaColor[yT], stroke: 'none' });
+        if (bT) badges.push({ txt: `생${bT}`, bg: sihuaColor[bT], fg: '#fff', stroke: 'none', sw: 0 });
+        if (yT) badges.push({ txt: `유${yT}`, bg: sihuaColor[yT], fg: '#fff', stroke: 'none', sw: 0 });
       }
-      if (dT) badges.push({ txt: `대${dT}`, bg: 'rgba(255,255,255,0.9)', fg: sihuaColor[dT], stroke: sihuaColor[dT] });
+      if (dT) badges.push({ txt: `대${dT}`, bg: '#ffffff', fg: sihuaColor[dT], stroke: sihuaColor[dT], sw: 1.8 });
     });
 
-    const showBadges = badges.slice(0, 3);
+    let badgeSvg = '';
+    const showBadges = badges.slice(0, 2);
     if (showBadges.length) {
-      const w = 23, gap = 2;
+      const w = showBadges.length === 1 ? 42 : 34;
+      const h = 19;
+      const gap = 3;
       const totalW = showBadges.length * w + (showBadges.length - 1) * gap;
       showBadges.forEach((bd, idx) => {
         const x = bx - totalW / 2 + idx * (w + gap);
-        const fg = bd.fg || '#fff';
-        const st = bd.stroke && bd.stroke !== 'none' ? `stroke="${bd.stroke}" stroke-width="1"` : '';
+        const st = bd.stroke !== 'none' ? `stroke="${bd.stroke}" stroke-width="${bd.sw}"` : '';
         badgeSvg += `
-          <rect x="${x}" y="${by - 6.5}" width="${w}" height="13" rx="3.5" fill="${bd.bg}" ${st} />
-          <text x="${x + w / 2}" y="${by}" text-anchor="middle" dominant-baseline="middle"
-                font-size="7.8" font-weight="800" fill="${fg}">${bd.txt}</text>`;
+          <rect x="${x}" y="${by - h / 2}" width="${w}" height="${h}" rx="5" fill="${bd.bg}" ${st} />
+          <text x="${x + w / 2}" y="${by + 0.5}" text-anchor="middle" dominant-baseline="middle"
+                font-size="11" font-weight="900" fill="${bd.fg}">${bd.txt}</text>`;
       });
     }
 
@@ -842,19 +847,20 @@ function renderWheel() {
     labelsHtml += `
       <g pointer-events="none">
         <text x="${nx}" y="${ny}" text-anchor="middle" dominant-baseline="middle"
-              font-size="13" font-weight="800" fill="${p.isShin ? '#d97706' : 'var(--accent)'}">${nameLabel}</text>
-        <text x="${sx}" y="${sy - 6}" text-anchor="middle" dominant-baseline="middle"
-              font-size="11.5" font-weight="800" fill="var(--text)">${starText}</text>
-        <text x="${sx}" y="${sy + 11}" text-anchor="middle" dominant-baseline="middle"
-              font-size="10.2" font-weight="700" fill="var(--text-muted)">${GAN[p.stem]}${JI[b]}</text>
+              font-size="12.5" font-weight="800" fill="${p.isShin ? '#d97706' : 'var(--accent)'}">${nameLabel}</text>
+        <text x="${sx}" y="${sy}" text-anchor="middle" dominant-baseline="middle"
+              font-size="14" font-weight="900" fill="var(--text)">${starText}</text>
         ${badgeSvg}
+        <text x="${gx}" y="${gy}" text-anchor="middle" dominant-baseline="middle"
+              font-size="9.5" font-weight="600" fill="var(--text-muted)">${GAN[p.stem]}${JI[b]}</text>
         <text x="${dx}" y="${dy}" text-anchor="middle" dominant-baseline="middle"
-              font-size="9.2" font-weight="700" fill="${p.isCurDaehan ? 'var(--accent)' : 'var(--text-muted)'}">${p.daehan}</text>
+              font-size="8.8" font-weight="600" fill="${p.isCurDaehan ? 'var(--accent)' : 'var(--text-muted)'}">${p.daehan}</text>
       </g>`;
   }
 
   svg.innerHTML = pathsHtml + labelsHtml;
 
+  // 최상단 반투명 오버레이: 삼방사정 삼각형 + 충(대궁) 화살표
   const chongB = (selectedBranch + 6) % 12;
   const sam1B = (selectedBranch + 4) % 12;
   const sam2B = (selectedBranch + 8) % 12;
@@ -880,6 +886,7 @@ function renderWheel() {
     <circle cx="${p2x}" cy="${p2y}" r="3.5" fill="var(--accent)" opacity="0.65" />
   `;
 
+  // 중앙 네모
   const selP = c.palacesByBranch[selectedBranch];
   const selAux = selP.auxStars.map(a => a.name).join(', ') || '없음';
   const selStarsCenter = selP.stars.map(s => {
@@ -894,6 +901,7 @@ function renderWheel() {
     <div class="wc-aux">${selAux}</div>
   `;
 
+  // 하단 선택 궁 상세 바
   const mainHtml = selP.stars.length
     ? selP.stars.map(s => {
         const br = getBrightness(s, selP.branch);
