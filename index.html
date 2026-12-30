@@ -38,25 +38,19 @@
   }
   .app-container { width: 100%; max-width: 680px; margin: 0 auto; padding: 12px; }
 
-  /* 결과 2단 가변 레이아웃 (모바일: 세로 / 와이드: 좌측 원형 명반 + 우측 리포트) */
-  .result-layout { display: flex; flex-direction: column; gap: 12px; }
+  /* ================= 공통 와이드 2단 레이아웃 (680px -> 1280px, 1024px~ 1:1 2단) ================= */
+  .result-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; width: 100%; }
   @media (min-width: 768px) {
     .app-container { max-width: 1280px; padding: 18px 22px; }
     .form-grid { grid-template-columns: 1fr 1fr 1.25fr 1fr; }
   }
   @media (min-width: 1024px) {
     .result-layout {
-      display: grid;
-      grid-template-columns: minmax(480px, 1.05fr) minmax(420px, 0.95fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
       gap: 16px;
       align-items: start;
     }
-    .report-card {
-      position: sticky;
-      top: 16px;
-      max-height: calc(100vh - 32px);
-      overflow-y: auto;
-    }
+    .tabs { flex-wrap: wrap; overflow-x: visible; }
   }
 
   /* 헤더 */
@@ -164,6 +158,7 @@
   #resultSection.visible { display: block; }
   #captureArea { background: var(--bg); border-radius: 14px; padding: 2px; }
 
+  /* 공통 상단 배너 (전체 너비 100%) */
   .profile-banner { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: var(--accent-soft); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; margin-bottom: 12px; flex-wrap: wrap; }
   .profile-name-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .profile-name { font-size: 16px; font-weight: 800; }
@@ -379,22 +374,24 @@
     </div>
   </div>
 
-  <!-- 조회 완료 후 표시되는 결과 영역 (와이드 창: 좌측 원형 명반 / 우측 리포트) -->
+  <!-- 조회 완료 후 표시되는 결과 영역 -->
   <div id="resultSection">
+    <!-- 상단 전체 너비 프로필 배너 (공통 규격) -->
+    <div class="profile-banner">
+      <div>
+        <div class="profile-name-row">
+          <span class="profile-name" id="outName"></span>
+          <span class="badge-myeong" id="outMyeong"></span>
+          <span class="badge-age" id="outAge"></span>
+        </div>
+        <div class="profile-meta" id="outMeta"></div>
+      </div>
+      <div class="profile-meta" id="outBureauInfo" style="font-weight:700; color:var(--accent);"></div>
+    </div>
+
+    <!-- 하단 좌·우 1:1 2단 분할 (공통 규격) -->
     <div class="result-layout">
       <div id="captureArea">
-        <div class="profile-banner">
-          <div>
-            <div class="profile-name-row">
-              <span class="profile-name" id="outName"></span>
-              <span class="badge-myeong" id="outMyeong"></span>
-              <span class="badge-age" id="outAge"></span>
-            </div>
-            <div class="profile-meta" id="outMeta"></div>
-          </div>
-          <div class="profile-meta" id="outBureauInfo" style="font-weight:700; color:var(--accent);"></div>
-        </div>
-
         <div class="card" style="margin-bottom:0;">
           <div class="card-title">
             <span>천원지방 원형 명반 (12궁 · 삼방사정 · 신궁)</span>
@@ -418,7 +415,7 @@
       </div>
 
       <!-- 우측 (와이드 창) / 하단 (모바일): 6탭 리포트 & Q&A -->
-      <div class="card report-card" style="margin-bottom:0;">
+      <div class="card" style="margin-bottom:0;">
         <div class="card-title">
           <span>자미두수 분석 리포트 (2027~2029)</span>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
